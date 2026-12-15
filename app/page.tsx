@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Causa, Evento } from "@/lib/graphrag";
 import { COMPONENTES, Pc, calor } from "./pc";
 import { CUSTO, DIFIC, Card, CausaChip, Chip, Codigo, pct, seg, type PassoChat, type Resultado } from "./ui";
@@ -31,6 +31,73 @@ const ABAS = [
 type Aba = (typeof ABAS)[number]["nome"];
 
 /* ───────────── 1. Entrada (estilo ChatGPT) ───────────── */
+// Ditado pelo reconhecimento de voz do próprio navegador (Web Speech API); sem suporte, o botão não aparece.
+type Reconhecedor = {
+  lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void;
+  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void;
+};
+type ComReconhecedor = { SpeechRecognition?: new () => Reconhecedor; webkitSpeechRecognition?: new () => Reconhecedor };
+const Reconhecedor = () => (window as unknown as ComReconhecedor).SpeechRecognition ?? (window as unknown as ComReconhecedor).webkitSpeechRecognition;
+const QUIETO = [0.35, 0.5, 0.5, 0.35]; // altura máxima das barras (0 a 1) enquanto ouve sem texto novo
+
+function Microfone({ texto, setTexto, desabilitado }: { texto: string; setTexto: (s: string) => void; desabilitado: boolean }) {
+  // false no servidor, real no navegador: evita diferença de hidratação
+  const suportado = useSyncExternalStore(() => () => {}, () => !!Reconhecedor(), () => false);
+  const [ouvindo, setOuvindo] = useState(false);
+  const [onda, setOnda] = useState(QUIETO);
+  const rec = useRef<Reconhecedor | null>(null);
+  const calma = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const tamanho = useRef(0); // tamanho do último texto reconhecido, para medir quanto chegou de novo
+  useEffect(() => () => { rec.current?.stop(); clearTimeout(calma.current); }, []);
+  if (!suportado) return null;
+
+  function alternar() {
+    if (ouvindo) return rec.current?.stop();
+    const r = new (Reconhecedor())!();
+    r.lang = "pt-BR";
+    r.continuous = true;
+    r.interimResults = true;
+    const base = texto.trim() ? `${texto.trim()} ` : ""; // o ditado continua o que já estava escrito
+    tamanho.current = 0;
+    r.onresult = (e) => {
+      const ouvido = Array.from(e.results, (res) => res[0].transcript).join("");
+      setTexto(base + ouvido);
+      // a onda cresce na proporção do texto novo desta atualização: 1 letra mexe pouco, uma palavra longa vai ao topo;
+      // correções do reconhecedor (texto encolhe) contam como 1 letra. Sem novidade por 350 ms, volta a assentar.
+      const novo = Math.max(1, ouvido.length - tamanho.current);
+      tamanho.current = ouvido.length;
+      const forca = Math.min(1, 0.5 + novo * 0.06);
+      setOnda(QUIETO.map(() => forca * (0.7 + Math.random() * 0.3)));
+      clearTimeout(calma.current);
+      calma.current = setTimeout(() => setOnda(QUIETO), 350);
+    };
+    r.onend = () => { setOuvindo(false); setOnda(QUIETO); clearTimeout(calma.current); }; // fim do ditado, erro ou permissão negada
+    rec.current = r;
+    r.start();
+    setOuvindo(true);
+  }
+
+  return (
+    <button type="button" onClick={alternar} disabled={desabilitado} aria-pressed={ouvindo}
+      aria-label={ouvindo ? "Parar ditado" : "Ditar por voz"} title={ouvindo ? "Parar ditado" : "Ditar por voz"}
+      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full disabled:text-stone-300 ${ouvindo ? "bg-stone-200 text-stone-900" : "text-stone-500 hover:bg-stone-100 hover:text-stone-900"}`}>
+      {ouvindo ? (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          {onda.map((h, i) => (
+            <g key={i} style={{ transform: `scaleY(${h})`, transformBox: "fill-box", transformOrigin: "center", transition: "transform 120ms ease-out" }}>
+              <rect className="onda" style={{ animationDelay: `${i * -0.2}s` }} x={3.5 + i * 5} y={3} width={2.5} height={18} rx={1.25} />
+            </g>
+          ))}
+        </svg>
+      ) : (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
 // Mesma base antes e durante o processamento: o input fica parado e o thinking aparece embaixo dele.
 function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio }: {
   pergunta: string; setPergunta: (s: string) => void; enviar: (t?: string) => void; erro: string;
@@ -54,6 +121,7 @@ function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio
           placeholder="Descreva o defeito com suas palavras…"
           className="max-h-48 flex-1 resize-none bg-transparent py-2 text-base outline-none"
         />
+        <Microfone texto={pergunta} setTexto={setPergunta} desabilitado={carregando} />
         <button aria-label="Diagnosticar" disabled={carregando || !pergunta.trim()}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-900 text-white disabled:bg-stone-300">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
