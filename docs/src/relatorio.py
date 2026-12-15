@@ -148,7 +148,8 @@ texto("Os dados são de curadoria própria a partir de documentação pública: 
 
 secao("3. Arquitetura")
 texto("O sistema é uma aplicação Next.js em TypeScript que conversa com o Memgraph via protocolo Bolt (neo4j-driver) e com o "
-      "LLM via OpenRouter (modelo anthropic/claude-haiku-5.5, temperatura 0). O pipeline GraphRAG tem três etapas:")
+      "LLM via OpenRouter (modelo deepseek/deepseek-v4.1-flash-1214, temperatura 0). O modelo foi escolhido "
+      "comparando cinco modelos nos 18 casos de teste (Seção 4). O pipeline GraphRAG tem três etapas:")
 texto("**(1) Mapeamento de sintomas.** O LLM recebe o relato e o catálogo de sintomas lido do grafo, e devolve apenas uma lista "
       "de IDs em JSON. IDs fora do catálogo são descartados. Assim o LLM atua só como ponte entre texto livre e nós do grafo "
       "e não pode inventar sintomas.")
@@ -178,7 +179,7 @@ texto("As abas técnicas expõem o processo. **Consulta** mostra cada fase e a c
       "linhas devolvidas pelo Memgraph e cada linha do stream com o instante de chegada. Isso torna o GraphRAG auditável "
       "do relato até a resposta.")
 
-doc.add_picture("docs/src/fig-overview.jpg", width=Cm(12.5))
+doc.add_picture("docs/src/fig-overview.jpg", width=Cm(11))
 doc.paragraphs[-1].alignment = AL.CENTER
 legenda("Figura 1. Aba Overview: suspeita por componente, resumo e grafo acionado")
 
@@ -196,13 +197,22 @@ texto("Para o relato \"Meu PC liga, as ventoinhas giram, mas não aparece nada n
       "de RAM defeituoso (62%), e C13, placa de vídeo defeituosa (55%). A resposta sugere começar pelos testes gratuitos "
       "(conferir o cabo de vídeo, testar um pente por vez) antes de trocar peças.")
 texto("Para medir as etapas 1 e 2, o script scripts/eval.ts roda 18 relatos escritos em linguagem coloquial, cada um com a "
-      "causa esperada, e verifica se ela aparece no topo do ranking (Tabela 2).")
-legenda("Tabela 2. Acerto da causa esperada em 18 relatos")
-tabela([["Métrica", "Acertos", "Taxa"], ["Top-1", "16/18", "89%"], ["Top-3", "18/18", "100%"]])
+      "causa esperada, e verifica se ela aparece no topo do ranking: a causa certa ficou em primeiro em 16 (89%) e entre as "
+      "três primeiras em todos os 18 (100%).")
 texto("Os dois erros de top-1 são instrutivos. Em \"placa de vídeo nova e o PC desliga quando abro jogo\", a fonte "
       "subdimensionada ficou em terceiro, atrás de causas térmicas, porque o grafo não tem um sintoma para \"troquei uma "
       "peça\". Em \"no bootable device depois de mexer nos cabos\", a configuração da BIOS ficou à frente do cabo SATA solto. "
       "Ambos apontam lacunas no catálogo de sintomas, não no pipeline.")
+texto("O script scripts/eval-modelos.ts repete o pipeline com cinco modelos e mede ainda itens da síntese fora do "
+      "subgrafo, latência e custo (Tabela 2). Todos empataram no acerto, sem itens fora do grafo: a qualidade vem do grafo, "
+      "não do modelo. Por isso o sistema passou a usar o DeepSeek, 67% mais barato que o Claude Haiku 5.5 usado antes.")
+legenda("Tabela 2. Comparação de modelos nos 18 relatos (custo total)")
+tabela([["Modelo", "Top-1", "Top-3", "Fora do grafo", "Latência p50", "Custo"],
+        ["Claude Haiku 5.5 (anterior)", "16/18", "18/18", "0", "6,3 s", "$0,0144"],
+        ["GPT-6 Luna", "16/18", "18/18", "0", "5,0 s", "$0,0061"],
+        ["Gemini 3.8 Flash", "16/18", "18/18", "0", "11,7 s", "$0,1204"],
+        ["Nemotron 3.5 Super VL", "16/18", "18/18", "0", "5,8 s", "$0,0204"],
+        ["DeepSeek V4.1 Flash (atual)", "16/18", "18/18", "0", "5,6 s", "$0,0047"]])
 sub("4.1. Limitações")
 texto("Os pesos são estimativas de curadoria e não estatísticas de reparo. Os casos de teste foram escritos pelo próprio "
       "autor do grafo, o que favorece o resultado. A cobertura é de 31 sintomas e 30 causas. O chat permite tirar dúvidas, "
@@ -228,7 +238,7 @@ refs = [
     "smartmontools (2026) \"How to read smartctl reports (ATA)\", https://www.smartmontools.org/wiki/Howto_ReadSmartctlReports_ATA.",
 ]
 for r in refs:
-    p = par(r, align=AL.LEFT)
+    p = par(r, align=AL.LEFT, before=3)
     p.paragraph_format.left_indent = Cm(0.5)
     p.paragraph_format.first_line_indent = Cm(-0.5)
 
