@@ -1,10 +1,13 @@
 # Diagnóstico de Falhas em PCs e Notebooks
+> Sistema especialista para diagnóstico de falhas em PCs e notebooks com grafo de conhecimento (Memgraph) e GraphRAG.
 
-Sistema especialista que recebe a descrição de um defeito em linguagem natural e devolve causas prováveis, testes e soluções, cada uma justificada por caminhos de um grafo de conhecimento (Memgraph, Trilha B) consultado via GraphRAG.
+Sistema especialista que recebe a descrição de um defeito em linguagem natural e devolve causas prováveis, testes e soluções, cada uma justificada por caminhos de um grafo de conhecimento (Memgraph, Trilha B) consultado via GraphRAG. O LLM nunca inventa causas: ele só traduz o relato em sintomas do catálogo e redige o diagnóstico a partir do subgrafo que o Cypher devolveu.
 
 Projeto final da disciplina Sistemas Baseados em Conhecimento. Autor: Rômulo Henrique Nascimento Duarte.
 
-## Como rodar
+![Tela inicial com o mascote Mouseilton](docs/screenshots/01-inicio.png)
+
+## Installation
 
 Pré-requisitos: Docker, Node.js 22+ e uma chave do [OpenRouter](https://openrouter.ai).
 
@@ -14,7 +17,80 @@ docker compose up -d          # Memgraph (porta 7687) + Memgraph Lab (http://loc
 npm install
 npm run load                  # reconstrói o grafo a partir de data/*.csv
 npm run dev                   # http://localhost:3000
+```
+
+## Usage example
+
+Os prints abaixo são de uma consulta real: *"A bateria do notebook não carrega e o touchpad está levantando"*.
+
+### 1. Relato
+
+O usuário descreve o defeito com as próprias palavras ou escolhe um dos exemplos (tela do topo deste README).
+
+### 2. Processamento
+
+Enquanto o pipeline roda, três cartões mostram em linguagem simples o que está acontecendo: os sintomas reconhecidos, as peças suspeitas e a montagem do diagnóstico.
+
+![Processamento em três passos](docs/screenshots/02-processando.png)
+
+### 3. Overview
+
+O PC é pintado pela probabilidade de cada peça ser a origem do defeito, ao lado do resumo, do grafo acionado e de um card por causa. Causas perigosas geram um alerta vermelho no topo.
+
+![Overview do diagnóstico](docs/screenshots/03-overview.png)
+
+### 4. Testes
+
+O plano de testes, do mais simples ao mais caro, com as causas que cada teste confirma.
+
+![Aba Testes](docs/screenshots/04-testes.png)
+
+### 5. Soluções
+
+As soluções de todas as causas, com custo e dificuldade.
+
+![Aba Soluções](docs/screenshots/05-solucoes.png)
+
+### 6. Consulta
+
+O lado técnico: o que cada fase fez, os caminhos percorridos, o cálculo do score e a consulta Cypher completa.
+
+![Aba Consulta](docs/screenshots/06-consulta.png)
+
+### 7. Grafo
+
+O subgrafo acionado: sintomas → causas → componentes, com a espessura de cada aresta `INDICA` proporcional à probabilidade.
+
+![Aba Grafo](docs/screenshots/07-grafo.png)
+
+### 8. Arquitetura
+
+As mensagens trocadas entre navegador, API, Memgraph e LLM nesta consulta.
+
+![Aba Arquitetura](docs/screenshots/08-arquitetura.png)
+
+### 9. Chat
+
+Uma conversa com o Mouseilton sobre o diagnóstico, ancorada no subgrafo desta consulta.
+
+![Aba Chat](docs/screenshots/09-chat.png)
+
+### Mascote
+
+O Mouseilton é um rato robô cujo corpo é um mouse. A rodinha de scroll funciona como LED de status, e ele reage quando alguém clica nele.
+
+| Neutro | Analisando | Alerta | Clique |
+|:---:|:---:|:---:|:---:|
+| ![](docs/screenshots/mascote-neutro.png) | ![](docs/screenshots/mascote-analisando.png) | ![](docs/screenshots/mascote-alerta.png) | ![](docs/screenshots/mascote-feliz.png) |
+
+O favicon é só o corpo dele: <img src="app/icon.svg" width="32" alt="favicon">
+
+## Development setup
+
+```bash
 npm run eval                  # avaliação top-1/top-3 nos casos de data/casos_teste.csv
+npm run eval:modelos          # compara modelos do OpenRouter nos mesmos casos
+npm run lint
 ```
 
 ## Esquema do grafo
@@ -43,8 +119,6 @@ npm run eval                  # avaliação top-1/top-3 nos casos de data/casos_
 2. **Percurso:** Cypher ranqueia as causas por noisy-OR, `1 - Π(1 - prob)`, sobre as arestas `INDICA` dos sintomas reconhecidos, e traz testes, soluções (ordenadas por custo) e fonte de cada causa.
 3. **Síntese:** o LLM escreve o diagnóstico usando apenas esse subgrafo, citando os IDs das causas.
 
-A interface mostra a resposta e, ao lado, os caminhos `(Sintoma) -[INDICA p]-> (Causa)` que a sustentam.
-
 ## Dados
 
 Curadoria própria a partir de documentação pública (Microsoft Learn/Support, smartmontools, Wikipedia e outras). Cada causa, teste e solução aponta para uma `Fonte` com URL (`data/fontes.csv`).
@@ -52,10 +126,10 @@ Curadoria própria a partir de documentação pública (Microsoft Learn/Support,
 ## Estrutura
 
 ```
-data/            CSVs do conhecimento + casos de teste
-scripts/load.ts  carga reprodutível do grafo
-scripts/eval.ts  avaliação top-1/top-3
-lib/graphrag.ts  pipeline GraphRAG
-app/             front (Next.js) e rota /api/diagnose
-docs/            relatório (SBC) e slides
+data/              CSVs do conhecimento + casos de teste
+scripts/load.ts    carga reprodutível do grafo
+scripts/eval*.ts   avaliação top-1/top-3 (e comparação de modelos)
+lib/graphrag.ts    pipeline GraphRAG
+app/               front (Next.js) e rota /api/diagnose
+docs/              relatório (SBC), slides e screenshots
 ```
