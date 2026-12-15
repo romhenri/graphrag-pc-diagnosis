@@ -1,0 +1,71 @@
+{
+ "quando": "2026-12-15T03:54:22.886Z",
+ "casos": 18,
+ "modelos": [
+  {
+   "modelo": "anthropic/claude-haiku-5.5",
+   "atual": true,
+   "top1": 16,
+   "top3": 18,
+   "errosMapeamento": 0,
+   "errosSintese": 0,
+   "erros": [],
+   "itens": 107,
+   "inventados": 0,
+   "latenciaP50Ms": 6347,
+   "custo": 0.014400300000000001
+  },
+  {
+   "modelo": "openai/gpt-6-luna",
+   "atual": false,
+   "top1": 16,
+   "top3": 18,
+   "errosMapeamento": 0,
+   "errosSintese": 0,
+   "erros": [],
+   "itens": 92,
+   "inventados": 0,
+   "latenciaP50Ms": 5002,
+   "custo": 0.006058794999999999
+  },
+  {
+   "modelo": "google/gemini-3.8-flash",
+   "atual": false,
+   "top1": 16,
+   "top3": 18,
+   "errosMapeamento": 0,
+   "errosSintese": 0,
+   "erros": [],
+   "itens": 106,
+   "inventados": 0,
+   "latenciaP50Ms": 11740,
+   "custo": 0.12036225
+  },
+  {
+   "modelo": "nvidia/nemotron-3.5-super-vl",
+   "atual": false,
+   "top1": 16,
+   "top3": 18,
+   "errosMapeamento": 0,
+   "errosSintese": 0,
+   "erros": [],
+   "itens": 98,
+   "inventados": 0,
+   "latenciaP50Ms": 5825,
+   "custo": 0.020447660000000003
+  },
+  {
+   "modelo": "deepseek/deepseek-v4.1-flash-1214",
+   "atual": false,
+   "top1": 16,
+   "top3": 18,
+   "errosMapeamento": 0,
+   "errosSintese": 0,
+   "erros": [],
+   "itens": 107,
+   "inventados": 0,
+   "latenciaP50Ms": 5569,
+   "custo": 0.004702278039999999
+  }
+ ]
+}
