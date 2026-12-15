@@ -1,0 +1,31 @@
+id;nome;fonte
+X01;Trocar cabo de força, tomada ou filtro de linha;F01
+X02;Substituir a fonte de alimentação;F01
+X03;Reencaixar a RAM e limpar os contatos com borracha;F02
+X04;Substituir o módulo de RAM defeituoso;F03
+X05;Trocar a bateria CMOS (CR2032);F15
+X06;Restaurar padrões da BIOS e corrigir a ordem de boot;F20
+X07;Reparar ou substituir a placa-mãe;F16
+X08;Trocar a pasta térmica;F13
+X09;Limpar o interior e trocar ventoinhas paradas;F14
+X10;Substituir a placa de vídeo;F31
+X11;Reinstalar o driver de vídeo (DDU + driver do fabricante);F23
+X12;Ligar o monitor na placa dedicada ou trocar o cabo de vídeo;F31
+X13;Trocar o cabo flat ou a tela;F27
+X14;Fazer backup e substituir o disco;F05
+X15;Liberar espaço em disco;F28
+X16;Migrar o sistema para SSD;F24
+X17;Reparar a inicialização pelo WinRE (bootrec);F11
+X18;Reparar o sistema com sfc e DISM;F08
+X19;Desinstalar a atualização ou usar Restauração do Sistema;F11
+X20;Remover o malware com antivírus offline;F18
+X21;Desativar programas na inicialização;F28
+X22;Reverter ou desinstalar o driver;F19
+X23;Reinstalar o driver de Wi-Fi do fabricante;F19
+X24;Substituir a bateria do notebook;F17
+X25;Substituir o carregador;F17
+X26;Usar plano de energia equilibrado ou alto desempenho;F12
+X27;Instalar fonte com potência adequada;F01
+X28;Desativar overclock e XMP;F22
+X29;Reconectar ou trocar o cabo SATA;F26
+X30;Reinstalar o Windows (último recurso);F11

@@ -1,0 +1,14 @@
+id;nome;parte_de
+fonte;Fonte de alimentação;
+carregador;Carregador do notebook;
+bateria;Bateria do notebook;
+placa_mae;Placa-mãe;
+bios;BIOS/UEFI e bateria CMOS;placa_mae
+memoria;Memória RAM;placa_mae
+cpu;Processador;placa_mae
+refrigeracao;Refrigeração (coolers e pasta térmica);
+gpu;Placa de vídeo;placa_mae
+tela;Tela e cabos de vídeo;
+armazenamento;Armazenamento (HD/SSD);
+sistema;Sistema operacional;
+drivers;Drivers;sistema

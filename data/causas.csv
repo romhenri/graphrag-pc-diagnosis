@@ -1,0 +1,31 @@
+id;nome;componente;alerta;fonte
+C01;Fonte de alimentação defeituosa;fonte;;F01
+C02;Sem energia na entrada (cabo, tomada ou filtro de linha);fonte;;F01
+C03;Carregador do notebook defeituoso;carregador;;F17
+C04;Bateria degradada (desgaste por ciclos);bateria;;F17
+C05;Bateria estufada;bateria;RISCO DE INCÊNDIO: desligue, não carregue e remova a bateria;F17
+C06;Memória RAM mal encaixada ou com contatos oxidados;memoria;;F02
+C07;Módulo de memória RAM defeituoso;memoria;;F03
+C08;Bateria CMOS fraca;bios;;F15
+C09;Configuração da BIOS/UEFI incorreta (ordem ou modo de boot);bios;;F20
+C10;Placa-mãe defeituosa (capacitores estufados ou curto);placa_mae;;F16
+C11;Pasta térmica ressecada;refrigeracao;;F13
+C12;Acúmulo de poeira ou ventoinha travada;refrigeracao;;F14
+C13;Placa de vídeo defeituosa;gpu;;F31
+C14;Driver de vídeo corrompido ou incompatível;drivers;;F23
+C15;Monitor ligado na saída de vídeo errada ou cabo defeituoso;tela;;F31
+C16;Cabo flat ou iluminação da tela do notebook danificados;tela;;F27
+C17;HD/SSD com falha (setores defeituosos);armazenamento;Faça backup imediatamente;F05
+C18;Disco quase cheio;sistema;;F28
+C19;HD mecânico como disco do sistema (gargalo);armazenamento;;F24
+C20;Gerenciador de inicialização corrompido;sistema;;F11
+C21;Arquivos de sistema corrompidos;sistema;;F07
+C22;Atualização do Windows com falha;sistema;;F11
+C23;Malware;sistema;;F25
+C24;Excesso de programas na inicialização;sistema;;F28
+C25;Driver recém-instalado incompatível;drivers;;F09
+C26;Driver de Wi-Fi ausente ou corrompido;drivers;;F19
+C27;Plano de energia em modo economia (throttling);cpu;;F30
+C28;Fonte subdimensionada para a placa de vídeo;fonte;;F01
+C29;Overclock ou perfil XMP instável;bios;;F22
+C30;Cabo SATA ou conector do disco solto;armazenamento;;F26

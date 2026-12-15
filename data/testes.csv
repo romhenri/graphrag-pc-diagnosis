@@ -1,0 +1,30 @@
+id;nome;como;fonte
+T01;Testar tomada e cabo;Ligue outro aparelho na mesma tomada e troque o cabo de força ou filtro de linha;F01
+T02;Testar com fonte conhecida;Troque temporariamente por uma fonte que funciona ou faça o teste do clipe (PS_ON) na fonte;F01
+T03;Medir tensões da fonte;Com multímetro confira as linhas de 12 V, 5 V e 3,3 V (tolerância de cerca de 5%);F01
+T04;MemTest86;Rode o MemTest86 por pelo menos uma passada completa a partir de um pendrive;F03
+T05;Testar um pente por vez;Ligue com apenas um módulo de RAM, alternando pentes e slots;F02
+T06;Ler S.M.A.R.T. do disco;Use smartctl ou CrystalDiskInfo e verifique setores realocados e pendentes;F04
+T07;chkdsk;Execute chkdsk /f /r para verificar o sistema de arquivos e setores;F06
+T08;Monitorar temperaturas;Use HWMonitor ou similar: CPU acima de 90 °C em carga indica problema térmico;F14
+T09;Inspeção visual interna;Abra o gabinete e procure poeira, ventoinhas paradas e capacitores estufados;F16
+T10;Monitor externo no notebook;Conecte um monitor via HDMI: se a imagem aparecer o problema está na tela;F27
+T11;Teste da lanterna;Ilumine a tela com uma lanterna: imagem fraca visível indica falha na iluminação;F27
+T12;Relatório de bateria;Execute powercfg /batteryreport e compare capacidade atual com a de projeto;F12
+T13;Testar outro carregador;Use um carregador compatível de mesma potência;F17
+T14;Inspeção da bateria;Verifique deformação da carcaça, touchpad levantado ou bateria abaulada;F17
+T15;sfc /scannow;Verifica e repara arquivos protegidos do sistema;F07
+T16;DISM RestoreHealth;Execute DISM /Online /Cleanup-Image /RestoreHealth;F08
+T17;Gerenciador de dispositivos;Procure dispositivos com ponto de exclamação ou ausentes;F19
+T18;Modo seguro;Inicie em modo seguro: se o problema some a causa é driver ou software;F11
+T19;Verificar ordem de boot;Entre na BIOS/UEFI e confira se o disco aparece e é o primeiro da ordem;F20
+T20;Analisar código da tela azul;Anote o stop code (ex.: MEMORY_MANAGEMENT) e consulte a referência;F10
+T21;Antivírus offline;Rode o Microsoft Defender Offline;F18
+T22;Gerenciador de tarefas;Confira a aba Inicializar e o uso de disco e CPU;F28
+T23;Testar com vídeo onboard;Remova a placa de vídeo e use a saída da placa-mãe ou teste a placa em outro PC;F31
+T24;Teste de estresse;Rode um teste de estresse (OCCT ou FurMark) e observe travamentos e temperatura;F14
+T25;Calcular consumo da fonte;Some o consumo da CPU e da GPU e compare com a potência real da fonte;F01
+T26;Conferir cabo de vídeo;Verifique se o cabo está na saída da placa de vídeo dedicada e troque o cabo;F31
+T27;Restaurar padrões da BIOS;Carregue os padrões (Load Defaults) desativando XMP e overclock e observe a estabilidade;F22
+T28;Verificar espaço livre;Confira se o disco do sistema tem menos de 10% livre;F28
+T29;Reinstalar driver de vídeo limpo;Remova o driver com DDU em modo seguro e instale a versão do fabricante;F23

@@ -1,0 +1,32 @@
+id;nome;descricao
+S01;Não liga;Ao apertar o botão nada acontece: sem luzes, sem ventoinhas, sem som
+S02;Liga mas sem imagem;Ventoinhas e luzes ligam mas o monitor/tela fica preto
+S03;Bipes ao ligar;O computador emite bipes ou pisca LEDs de diagnóstico ao ligar (POST)
+S04;Desliga sozinho;Desliga de repente sem aviso durante o uso
+S05;Reinicia sozinho;Reinicia sozinho sem comando do usuário
+S06;Tela azul;Tela azul da morte (BSOD) com código de parada
+S07;Lentidão geral;O sistema está lento para abrir programas e responder
+S08;Inicialização demorada;Demora muitos minutos para ligar e chegar à área de trabalho
+S09;Superaquecimento;Computador ou notebook muito quente ao toque ou temperaturas altas
+S10;Ventoinha barulhenta;Ventoinha/cooler fazendo muito barulho ou girando no máximo
+S11;Cliques no HD;Estalos ou cliques repetidos vindos do disco rígido
+S12;Sem dispositivo de boot;Mensagem como "no bootable device" ou "operating system not found"
+S13;Loop de reparo;Fica em loop de "reparo automático" ou reinicia sempre no boot
+S14;Artefatos na imagem;Listras, quadrados, cores estranhas ou distorção na imagem
+S15;Tela escura no notebook;Notebook liga mas a tela fica escura; com lanterna dá para ver a imagem fraca
+S16;Tela piscando;Imagem pisca ou tremula, às vezes some e volta
+S17;Bateria não carrega;Bateria não carrega ou fica parada em uma porcentagem
+S18;Bateria dura pouco;A bateria descarrega muito rápido
+S19;Só liga na tomada;Notebook só funciona conectado ao carregador
+S20;Carcaça estufada;Touchpad ou carcaça do notebook levantando/deformando
+S21;Data e hora resetam;Relógio e configurações da BIOS voltam ao padrão toda vez que liga
+S22;Wi-Fi não funciona;Wi-Fi não aparece ou não conecta
+S23;Trava em jogos;Trava, desliga ou reinicia ao jogar ou usar programas pesados
+S24;Arquivos corrompidos;Arquivos corrompidos, somem ou dão erro ao abrir/copiar
+S25;Pop-ups e programas estranhos;Anúncios, pop-ups, navegador redirecionando ou programas desconhecidos
+S26;Problema após atualização;O problema começou depois de uma atualização do Windows ou instalação de driver
+S27;Disco em 100%;Gerenciador de tarefas mostra uso do disco em 100% constantemente
+S28;Cheiro de queimado;Cheiro de queimado ou estalo vindo do computador
+S29;Resolução baixa;Resolução baixa, sem opção de ajustar ou sem aceleração de vídeo
+S30;Travamentos aleatórios;Congela ou trava aleatoriamente mesmo em uso leve
+S31;Instável após overclock/XMP;Problemas começaram depois de ativar overclock ou perfil XMP da memória
