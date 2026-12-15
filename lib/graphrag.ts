@@ -12,19 +12,26 @@ export type Causa = {
   fonte: { titulo: string; url: string };
 };
 
-async function llm(messages: { role: string; content: string }[], json = false): Promise<string> {
+export const MODELO = process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-5.5";
+
+export type Mensagens = { role: string; content: string }[];
+
+// Requisição e resposta HTTP cruas de uma chamada ao LLM (para o debug da aba Arquitetura). A chave nunca entra aqui.
+export type Http = { requisicao: object; resposta: object; ms: number };
+
+export async function llm(messages: Mensagens, json = false, dbg?: (h: Http) => void, modelo?: string): Promise<string> {
+  // Modelo lido a cada chamada: o eval de modelos troca a variável em tempo de execução.
+  const corpo = { model: modelo ?? process.env.OPENROUTER_MODEL ?? MODELO, messages, temperature: 0, ...(json && { response_format: { type: "json_object" } }) };
+  const t0 = Date.now();
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-5.5",
-      messages,
-      temperature: 0,
-      ...(json && { response_format: { type: "json_object" } }),
-    }),
+    body: JSON.stringify(corpo),
   });
   if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
-  return (await res.json()).choices[0].message.content;
+  const data = await res.json();
+  dbg?.({ requisicao: corpo, resposta: data, ms: Date.now() - t0 });
+  return data.choices[0].message.content;
 }
 
 // Etapa 1: o LLM só escolhe IDs de um catálogo fechado vindo do grafo.
