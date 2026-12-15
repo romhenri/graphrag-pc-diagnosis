@@ -38,13 +38,13 @@ first_in_section = True
 
 def secao(t):
     global first_in_section
-    par(t, align=AL.LEFT, size=13, bold=True, before=12)
+    par(t, align=AL.LEFT, size=13, bold=True, before=12).paragraph_format.keep_with_next = True
     first_in_section = True
 
 
 def sub(t):
     global first_in_section
-    par(t, align=AL.LEFT, bold=True, before=12)
+    par(t, align=AL.LEFT, bold=True, before=12).paragraph_format.keep_with_next = True
     first_in_section = True
 
 
@@ -85,14 +85,18 @@ par("**Abstract.** This paper presents an expert system for diagnosing faults in
     "The domain knowledge (symptoms, causes, components, tests and solutions) is modeled as a property graph in Memgraph, "
     "with weighted INDICATES edges and a source node for every fact. A three-stage GraphRAG pipeline maps the user's "
     "free-text report onto a closed catalog of symptoms with an LLM, ranks causes with a noisy-OR traversal in Cypher, "
-    "and asks the LLM to write the answer only from the retrieved subgraph. On 18 test reports the correct cause was "
-    "ranked first in 89% of the cases and in the top three in all of them.", indent=0.8)
+    "and asks the LLM to write the answer only from the retrieved subgraph. A web interface streams each stage live, "
+    "shows the retrieved subgraph, the test plan and a debug view of every message exchanged, and offers a chat grounded "
+    "on the same subgraph. On 18 test reports the correct cause was ranked first in 89% of the cases and in the top three "
+    "in all of them.", indent=0.8)
 par("**Resumo.** Este artigo apresenta um sistema especialista para diagnóstico de falhas em desktops e notebooks. "
     "O conhecimento do domínio (sintomas, causas, componentes, testes e soluções) é modelado como grafo de propriedades "
     "no Memgraph, com arestas INDICA ponderadas e um nó de fonte para cada fato. Um pipeline GraphRAG em três etapas "
     "mapeia o relato livre do usuário para um catálogo fechado de sintomas usando um LLM, ranqueia as causas com um "
-    "percurso noisy-OR em Cypher e pede ao LLM que redija a resposta apenas a partir do subgrafo recuperado. Em 18 relatos "
-    "de teste, a causa correta ficou em primeiro lugar em 89% dos casos e entre as três primeiras em todos.", indent=0.8)
+    "percurso noisy-OR em Cypher e pede ao LLM que redija a resposta apenas a partir do subgrafo recuperado. Uma interface "
+    "web mostra cada etapa ao vivo, o subgrafo acionado, o plano de testes e um modo de depuração com todas as mensagens "
+    "trocadas, além de um chat ancorado no mesmo subgrafo. Em 18 relatos de teste, a causa correta ficou em primeiro lugar "
+    "em 89% dos casos e entre as três primeiras em todos.", indent=0.8)
 
 secao("1. Introdução")
 texto("Diagnosticar defeitos em computadores é um problema clássico de sistema especialista: o técnico parte de sintomas, "
@@ -153,15 +157,38 @@ texto("**(2) Percurso no grafo.** Uma consulta Cypher parte dos sintomas reconhe
       "cinco melhores, a consulta traz componente, testes, soluções e fonte.")
 texto("**(3) Síntese.** O LLM recebe somente o subgrafo recuperado e redige o diagnóstico: causas em ordem de score com o ID "
       "entre colchetes, ordem de testes do mais barato ao mais caro e soluções. O prompt proíbe acrescentar causas, testes ou "
-      "soluções fora do contexto. A interface mostra, ao lado do texto, os caminhos (Sintoma) -[INDICA p]-> (Causa) que "
-      "sustentam cada hipótese (Figura 1).")
+      "soluções fora do contexto. A saída é um JSON estruturado (resumo, explicação por causa, passos e recomendação), e "
+      "IDs de causa que não estejam no subgrafo são descartados antes de chegar à interface.")
 texto("Optou-se por não usar base vetorial: o vocabulário de sintomas é fechado e pequeno, e o mapeamento por catálogo é mais "
       "auditável do que a similaridade de embeddings. Também não se usou LangChain, pois o pipeline cabe em três funções "
       "com chamadas HTTP diretas, o que facilita explicar e depurar cada etapa.")
 
-doc.add_picture("docs/demo.jpg", width=Cm(15))
+sub("3.1. Interface e observabilidade")
+texto("A rota /api/diagnose responde em NDJSON: cada etapa emite um evento ao iniciar e ao terminar, com o que está "
+      "fazendo, os dados envolvidos e o tempo gasto, e a interface os mostra enquanto o pipeline roda. O resultado é "
+      "dividido em abas. **Overview** (Figura 1) traz uma ilustração do computador em que cada peça é colorida pela "
+      "suspeita do seu componente, calculada com noisy-OR sobre as causas que o afetam, além do resumo, das estatísticas "
+      "do grafo acionado e de um cartão por causa com os caminhos (Sintoma) -[INDICA p]-> (Causa) que a sustentam. Causas "
+      "com a propriedade alerta geram um aviso no topo. **Testes** e **Soluções** reúnem o plano de testes e uma tabela "
+      "ordenável por score, custo e dificuldade.")
+texto("As abas técnicas expõem o processo. **Consulta** mostra cada fase e a consulta Cypher completa; **Grafo** desenha o "
+      "subgrafo acionado com a espessura de cada aresta INDICA proporcional à probabilidade; **Arquitetura** desenha os "
+      "componentes do sistema como um diagrama de rede e numera cada mensagem trocada na consulta. Clicando num passo, "
+      "vê-se o conteúdo real: o prompt e a requisição HTTP enviados ao LLM, a resposta completa (com uso de tokens), as "
+      "linhas devolvidas pelo Memgraph e cada linha do stream com o instante de chegada. Isso torna o GraphRAG auditável "
+      "do relato até a resposta.")
+
+doc.add_picture("docs/src/fig-overview.jpg", width=Cm(12.5))
 doc.paragraphs[-1].alignment = AL.CENTER
-legenda("Figura 1. Resposta do sistema (esquerda) e evidências do grafo (direita)")
+legenda("Figura 1. Aba Overview: suspeita por componente, resumo e grafo acionado")
+
+sub("3.2. Chat ancorado no subgrafo")
+texto("Depois do diagnóstico, o usuário pode conversar com o mascote do sistema (Mouseilton) sobre as causas, os testes e as "
+      "soluções. A rota /api/chat recebe apenas os IDs dos sintomas reconhecidos e repete a consulta Cypher no Memgraph, "
+      "de modo que o contexto vem sempre do grafo e nunca de texto enviado pelo navegador. O subgrafo é a fonte principal "
+      "e as causas são citadas pelo ID; o modelo pode complementar com conhecimento geral, mas deve sinalizar o que não vem "
+      "do grafo. O chat usa um LLM com papel distinto (conversa em texto livre, e não extração ou síntese em JSON) e pode "
+      "ser configurado com outro modelo; suas mensagens também entram no mapa da aba Arquitetura.")
 
 secao("4. Demonstração e resultados")
 texto("Para o relato \"Meu PC liga, as ventoinhas giram, mas não aparece nada no monitor e ele apita\", o sistema reconheceu "
@@ -178,8 +205,9 @@ texto("Os dois erros de top-1 são instrutivos. Em \"placa de vídeo nova e o PC
       "Ambos apontam lacunas no catálogo de sintomas, não no pipeline.")
 sub("4.1. Limitações")
 texto("Os pesos são estimativas de curadoria e não estatísticas de reparo. Os casos de teste foram escritos pelo próprio "
-      "autor do grafo, o que favorece o resultado. A cobertura é de 31 sintomas e 30 causas, e o sistema não faz perguntas "
-      "de acompanhamento para desempatar hipóteses.")
+      "autor do grafo, o que favorece o resultado. A cobertura é de 31 sintomas e 30 causas. O chat permite tirar dúvidas, "
+      "mas o sistema ainda não faz perguntas de acompanhamento que reordenem as hipóteses, e o conhecimento geral que o "
+      "chat acrescenta não é verificado contra o grafo.")
 
 secao("5. Conclusão")
 texto("O trabalho mostrou que modelar o raciocínio de diagnóstico como grafo de propriedades, com pesos nas arestas, e "
