@@ -5,7 +5,7 @@ import { run } from "./db";
 
 type Sintoma = { id: string; nome: string; descricao: string };
 export type Causa = {
-  id: string; nome: string; componente: string; alerta: string; score: number;
+  id: string; nome: string; componente: string; componenteId: string; alerta: string; score: number;
   evidencias: { sintoma: string; prob: number }[];
   testes: { nome: string; como: string }[];
   solucoes: { nome: string; custo: number; dificuldade: number }[];
@@ -55,7 +55,7 @@ export async function buscarCausas(ids: string[], limite = 5): Promise<Causa[]> 
      OPTIONAL MATCH (c)-[:CONFIRMADA_POR]->(t:Teste)
      WITH c, evidencias, score, comp, f, collect({nome: t.nome, como: t.como}) AS testes
      OPTIONAL MATCH (c)-[r:RESOLVIDA_POR]->(x:Solucao)
-     RETURN c.id AS id, c.nome AS nome, comp.nome AS componente, c.alerta AS alerta, score, evidencias, testes,
+     RETURN c.id AS id, c.nome AS nome, comp.nome AS componente, comp.id AS componenteId, c.alerta AS alerta, score, evidencias, testes,
             collect({nome: x.nome, custo: r.custo, dificuldade: r.dificuldade}) AS solucoes,
             {titulo: f.titulo, url: f.url} AS fonte
      ORDER BY score DESC`,
@@ -68,26 +68,54 @@ export async function buscarCausas(ids: string[], limite = 5): Promise<Causa[]> 
   }));
 }
 
-// Etapa 3: síntese ancorada no subgrafo.
-export async function sintetizar(pergunta: string, sintomas: Sintoma[], causas: Causa[]): Promise<string> {
+// Etapa 3: síntese ancorada no subgrafo, em JSON para a interface montar os cards.
+// O LLM só escreve texto; IDs, scores, testes e soluções continuam vindo do grafo.
+export type Sintese = {
+  resumo: string;
+  explicacoes: Record<string, string>; // id da causa -> por que ela é provável
+  passos: { acao: string; causas: string[]; motivo: string }[];
+  recomendacao: string;
+};
+
+export async function sintetizar(pergunta: string, sintomas: Sintoma[], causas: Causa[]): Promise<Sintese> {
   const contexto = JSON.stringify({ sintomas_reconhecidos: sintomas.map((s) => s.nome), causas }, null, 1);
-  return llm([
+  const out = await llm([
     {
       role: "system",
-      content: `Você é um técnico de manutenção de PCs. Responda em português, em texto simples (sem markdown, sem asteriscos).
-Use SOMENTE o contexto do grafo de conhecimento abaixo; não acrescente causas, testes ou soluções que não estejam nele.
-Estrutura: 1) causas mais prováveis em ordem de score, citando o ID entre colchetes (ex.: [C07]) e quais sintomas apontam para ela;
-2) ordem de testes sugerida, dos mais simples e baratos primeiro; 3) solução para cada causa (custo 0=grátis, 1=baixo, 2=médio, 3=alto).
-Se alguma causa tiver "alerta" não vazio, destaque-o no início; se nenhuma tiver, não mencione alertas. Se não houver causas, diga que o relato não bate com nenhum sintoma conhecido e peça mais detalhes.
+      content: `Você é um técnico de manutenção de PCs. Escreva em português, frases curtas, sem markdown.
+Use SOMENTE o contexto do grafo abaixo; não acrescente causas, testes ou soluções que não estejam nele.
+Responda só JSON neste formato:
+{"resumo": "1 ou 2 frases com o quadro geral",
+ "explicacoes": {"<id da causa>": "1 frase: por que essa causa é provável, citando os sintomas"},
+ "passos": [{"acao": "nome de um teste do contexto", "causas": ["<ids que o teste verifica>"], "motivo": "1 frase"}],
+ "recomendacao": "1 ou 2 frases: por onde começar"}
+Em "passos" use no máximo 6 testes, do mais simples e barato ao mais caro. Se não houver causas, explique no resumo que o relato
+não bate com nenhum sintoma conhecido e peça mais detalhes, com explicacoes {} e passos [].
 Contexto:\n${contexto}`,
     },
     { role: "user", content: pergunta },
-  ]);
+  ], true);
+  const j = JSON.parse(out.replace(/```(json)?/g, ""));
+  const ids = new Set(causas.map((c) => c.id));
+  return {
+    resumo: String(j.resumo ?? ""),
+    explicacoes: j.explicacoes ?? {},
+    passos: (j.passos ?? []).map((p: Sintese["passos"][number]) => ({ ...p, causas: (p.causas ?? []).filter((id) => ids.has(id)) })),
+    recomendacao: String(j.recomendacao ?? ""),
+  };
+}
+
+// Probabilidade de cada componente ser a origem: noisy-OR dos scores das suas causas.
+function porComponente(causas: Causa[]): Record<string, number> {
+  const resto: Record<string, number> = {};
+  for (const c of causas) resto[c.componenteId] = (resto[c.componenteId] ?? 1) * (1 - c.score);
+  return Object.fromEntries(Object.entries(resto).map(([k, r]) => [k, 1 - r]));
 }
 
 export async function diagnosticar(pergunta: string) {
   const sintomas = await mapearSintomas(pergunta);
-  const causas = sintomas.length ? await buscarCausas(sintomas.map((s) => s.id)) : [];
-  const resposta = await sintetizar(pergunta, sintomas, causas);
-  return { sintomas, causas, resposta };
+  const todas = sintomas.length ? await buscarCausas(sintomas.map((s) => s.id), 50) : [];
+  const causas = todas.slice(0, 5);
+  const sintese = await sintetizar(pergunta, sintomas, causas);
+  return { sintomas, causas, componentes: porComponente(todas), sintese };
 }
