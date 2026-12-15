@@ -51,10 +51,7 @@ Catálogo:\n${lista}`,
   return catalogo.filter((s) => ids.includes(s.id)); // descarta qualquer ID inventado
 }
 
-// Etapa 2: percurso no grafo. Score = noisy-OR das probabilidades: 1 - Π(1 - p).
-export async function buscarCausas(ids: string[], limite = 5): Promise<Causa[]> {
-  const rows = await run<Causa>(
-    `MATCH (s:Sintoma)-[i:INDICA]->(c:Causa) WHERE s.id IN $ids
+export const CYPHER = `MATCH (s:Sintoma)-[i:INDICA]->(c:Causa) WHERE s.id IN $ids
      WITH c, collect({sintoma: s.nome, prob: i.prob}) AS evidencias, collect(i.prob) AS ps
      WITH c, evidencias, 1 - reduce(a = 1.0, p IN ps | a * (1 - p)) AS score
      ORDER BY score DESC LIMIT $limite
@@ -65,7 +62,12 @@ export async function buscarCausas(ids: string[], limite = 5): Promise<Causa[]> 
      RETURN c.id AS id, c.nome AS nome, comp.nome AS componente, comp.id AS componenteId, c.alerta AS alerta, score, evidencias, testes,
             collect({nome: x.nome, custo: r.custo, dificuldade: r.dificuldade}) AS solucoes,
             {titulo: f.titulo, url: f.url} AS fonte
-     ORDER BY score DESC`,
+     ORDER BY score DESC`;
+
+// Etapa 2: percurso no grafo. Score = noisy-OR das probabilidades: 1 - Π(1 - p).
+export async function buscarCausas(ids: string[], limite = 5): Promise<Causa[]> {
+  const rows = await run<Causa>(
+    CYPHER,
     { ids, limite: neo4j.int(limite) },
   );
   return rows.map((c) => ({
