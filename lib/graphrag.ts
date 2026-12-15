@@ -35,10 +35,13 @@ export async function llm(messages: Mensagens, json = false, dbg?: (h: Http) => 
 }
 
 // Etapa 1: o LLM só escolhe IDs de um catálogo fechado vindo do grafo.
-export async function mapearSintomas(pergunta: string): Promise<Sintoma[]> {
+export async function mapearSintomas(
+  pergunta: string,
+  info?: (d: { catalogo: Sintoma[]; propostos: number; descartados: number; bruto: string; mensagens: Mensagens; http: Http }) => void,
+): Promise<Sintoma[]> {
   const catalogo = await run<Sintoma>("MATCH (s:Sintoma) RETURN s.id AS id, s.nome AS nome, s.descricao AS descricao ORDER BY id");
   const lista = catalogo.map((s) => `${s.id}: ${s.nome} (${s.descricao})`).join("\n");
-  const out = await llm([
+  const mensagens: Mensagens = [
     {
       role: "system",
       content: `Você mapeia o relato de um usuário sobre defeito em PC/notebook para sintomas de um catálogo.
@@ -46,9 +49,13 @@ Responda só JSON: {"sintomas": ["S01", ...]}. Use apenas IDs do catálogo que o
 Catálogo:\n${lista}`,
     },
     { role: "user", content: pergunta },
-  ], true);
+  ];
+  let http!: Http;
+  const out = await llm(mensagens, true, (h) => (http = h));
   const ids: string[] = JSON.parse(out.replace(/```(json)?/g, "")).sintomas ?? [];
-  return catalogo.filter((s) => ids.includes(s.id)); // descarta qualquer ID inventado
+  const validos = catalogo.filter((s) => ids.includes(s.id)); // descarta qualquer ID inventado
+  info?.({ catalogo, propostos: ids.length, descartados: ids.length - validos.length, bruto: out.trim(), mensagens, http });
+  return validos;
 }
 
 export const CYPHER = `MATCH (s:Sintoma)-[i:INDICA]->(c:Causa) WHERE s.id IN $ids
@@ -86,9 +93,12 @@ export type Sintese = {
   recomendacao: string;
 };
 
-export async function sintetizar(pergunta: string, sintomas: Sintoma[], causas: Causa[]): Promise<Sintese> {
+export async function sintetizar(
+  pergunta: string, sintomas: Sintoma[], causas: Causa[],
+  info?: (d: { bruto: string; mensagens: Mensagens; http: Http }) => void,
+): Promise<Sintese> {
   const contexto = JSON.stringify({ sintomas_reconhecidos: sintomas.map((s) => s.nome), causas }, null, 1);
-  const out = await llm([
+  const mensagens: Mensagens = [
     {
       role: "system",
       content: `Você é um técnico de manutenção de PCs. Escreva em português, frases curtas, sem markdown.
@@ -103,7 +113,10 @@ não bate com nenhum sintoma conhecido e peça mais detalhes, com explicacoes {}
 Contexto:\n${contexto}`,
     },
     { role: "user", content: pergunta },
-  ], true);
+  ];
+  let http!: Http;
+  const out = await llm(mensagens, true, (h) => (http = h));
+  info?.({ bruto: out.trim(), mensagens, http });
   const j = JSON.parse(out.replace(/```(json)?/g, ""));
   const ids = new Set(causas.map((c) => c.id));
   return {
