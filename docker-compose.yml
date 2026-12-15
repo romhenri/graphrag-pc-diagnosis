@@ -1,0 +1,11 @@
+services:
+  memgraph:
+    image: memgraph/memgraph-mage:latest
+    ports: ["7687:7687"]
+    command: ["--log-level=WARNING"]
+  lab:
+    image: memgraph/lab:latest
+    ports: ["3001:3000"]
+    environment:
+      QUICK_CONNECT_MG_HOST: memgraph
+    depends_on: [memgraph]
