@@ -1,14 +1,10 @@
 "use client";
-import { useState } from "react";
-import type { Causa, Sintese } from "@/lib/graphrag";
+import { Fragment, useEffect, useState } from "react";
+import type { Causa, Evento } from "@/lib/graphrag";
 import { COMPONENTES, Pc, calor } from "./pc";
-
-type Resultado = {
-  sintomas: { id: string; nome: string }[];
-  causas: Causa[];
-  componentes: Record<string, number>;
-  sintese: Sintese;
-};
+import { CUSTO, DIFIC, Card, CausaChip, Chip, Codigo, pct, seg, type PassoChat, type Resultado } from "./ui";
+import { Arquitetura, Chat, Grafo, Solucoes } from "./abas";
+import { Mascote } from "./mascote";
 
 const EXEMPLOS = [
   "Meu PC liga, as ventoinhas giram, mas não aparece nada no monitor e ele apita",
@@ -17,34 +13,350 @@ const EXEMPLOS = [
   "Depois da atualização do Windows fica em loop de reparo automático",
   "Computador muito lento, disco sempre em 100% no gerenciador de tarefas",
 ];
-const CUSTO = [
-  { t: "grátis", c: "bg-emerald-100 text-emerald-800" },
-  { t: "custo baixo", c: "bg-lime-100 text-lime-800" },
-  { t: "custo médio", c: "bg-amber-100 text-amber-800" },
-  { t: "custo alto", c: "bg-red-100 text-red-800" },
+const FASES = [
+  { n: 1, titulo: "Mapear relato para sintomas", tipo: "LLM" },
+  { n: 2, titulo: "Percorrer o grafo", tipo: "Memgraph" },
+  { n: 3, titulo: "Sintetizar diagnóstico", tipo: "LLM" },
 ];
-const DIFIC = ["", "leigo", "intermediário", "técnico"];
-const pct = (p: number) => `${Math.round(p * 100)}%`;
+// Abas do resultado, cada uma com um ícone desenhado em SVG (traço, 24×24).
+const ABAS = [
+  { nome: "Overview", icone: <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" /> },
+  { nome: "Testes", icone: <path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3M7.5 15h9" /> },
+  { nome: "Soluções", icone: <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" /> },
+  { nome: "Consulta", icone: <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" /> },
+  { nome: "Grafo", icone: <><circle cx="5" cy="12" r="2.5" /><circle cx="19" cy="5" r="2.5" /><circle cx="19" cy="19" r="2.5" /><path d="M7.3 11 16.7 6M7.3 13l9.4 5" /></> },
+  { nome: "Arquitetura", icone: <path d="M3 3h6v5H3zM15 3h6v5h-6zM9 16h6v5H9zM6 8v4h12V8M12 12v4" /> },
+  { nome: "Chat", icone: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM8.5 12h.01M12 12h.01M15.5 12h.01" /> },
+] as const;
+type Aba = (typeof ABAS)[number]["nome"];
 
-function Card({ titulo, children, className = "" }: { titulo?: string; children: React.ReactNode; className?: string }) {
+/* ───────────── 1. Entrada (estilo ChatGPT) ───────────── */
+// Mesma base antes e durante o processamento: o input fica parado e o thinking aparece embaixo dele.
+function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio }: {
+  pergunta: string; setPergunta: (s: string) => void; enviar: (t?: string) => void; erro: string;
+  carregando: boolean; fases: Record<number, Evento>; inicio: number;
+}) {
   return (
-    <section className={`rounded-xl border border-stone-200 bg-white p-5 ${className}`}>
-      {titulo && <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-stone-500">{titulo}</h2>}
-      {children}
-    </section>
+    <div className="flex min-h-screen flex-col items-center px-4 pb-16 pt-[14vh]">
+      <Mascote humor={carregando ? "analisando" : erro ? "alerta" : "neutro"} className="mb-4 h-36 w-auto" />
+      <h1 className="mb-8 text-center text-3xl font-semibold tracking-tight">Qual defeito seu computador está apresentando?</h1>
+      <form onSubmit={(e) => { e.preventDefault(); enviar(); }}
+        className="flex w-full max-w-3xl items-end gap-2 rounded-3xl border border-stone-200 bg-white p-3 pl-5 shadow-sm focus-within:border-stone-400">
+        <label htmlFor="pergunta" className="sr-only">Descrição do problema</label>
+        <textarea
+          id="pergunta"
+          autoFocus
+          readOnly={carregando}
+          value={pergunta}
+          onChange={(e) => setPergunta(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } }}
+          rows={2}
+          placeholder="Descreva o defeito com suas palavras…"
+          className="max-h-48 flex-1 resize-none bg-transparent py-2 text-base outline-none"
+        />
+        <button aria-label="Diagnosticar" disabled={carregando || !pergunta.trim()}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-900 text-white disabled:bg-stone-300">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          </svg>
+        </button>
+      </form>
+      {carregando ? <Pensando fases={fases} inicio={inicio} /> : (
+      <div className="mt-4 grid w-full max-w-3xl gap-2 sm:grid-cols-2">
+        {EXEMPLOS.map((ex) => (
+          <button type="button" key={ex} onClick={() => enviar(ex)} title={ex}
+            className="truncate rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-left text-sm text-stone-600 hover:border-stone-400 hover:text-stone-900">
+            {ex}
+          </button>
+        ))}
+      </div>
+      )}
+      {erro && <p className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">{erro}</p>}
+      {!carregando && <p className="mt-10 text-xs text-stone-500">Respostas fundamentadas em um grafo de conhecimento (Memgraph) via GraphRAG</p>}
+    </div>
   );
 }
 
-function Chip({ children, className }: { children: React.ReactNode; className: string }) {
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
+/* ───────────── 2. Processamento: passos visuais para leigos ───────────── */
+// O detalhe técnico de cada fase fica na aba Consulta; aqui só o essencial.
+const PASSOS = [
+  { n: 1, titulo: "Entendendo seu relato", fazendo: "Lendo o que você descreveu", feito: "Sintomas reconhecidos",
+    icone: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /> },
+  { n: 2, titulo: "Procurando causas", fazendo: "Consultando defeitos conhecidos", feito: "Peças suspeitas",
+    icone: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></> },
+  { n: 3, titulo: "Montando o diagnóstico", fazendo: "Organizando testes e soluções", feito: "Pronto",
+    icone: <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" /> },
+];
+
+function Pensando({ fases, inicio }: { fases: Record<number, Evento>; inicio: number }) {
+  const [agora, setAgora] = useState(inicio);
+  useEffect(() => {
+    const id = setInterval(() => setAgora(Date.now()), 500);
+    return () => clearInterval(id);
+  }, []);
+  // Passo concluído vale 1, em andamento vale meio.
+  const progresso = PASSOS.reduce((a, p) => a + (fases[p.n]?.estado === "ok" ? 1 : fases[p.n] ? 0.5 : 0), 0) / PASSOS.length;
+  return (
+    <div className="mt-8 w-full max-w-3xl" aria-live="polite">
+      <ol className="grid gap-3 sm:grid-cols-3">
+        {PASSOS.map(({ n, titulo, fazendo, feito, icone }) => {
+          const ev = fases[n];
+          const ok = ev?.estado === "ok";
+          const rodando = ev && !ok;
+          return (
+            <li key={n} className={`rounded-2xl border p-4 transition-all duration-500 ${ok ? "border-emerald-200 bg-emerald-50/60"
+              : rodando ? "border-amber-300 bg-white shadow-sm" : "border-stone-200 bg-white/60 opacity-60"}`}>
+              <div className="flex items-center gap-3">
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${ok ? "bg-emerald-600 text-white"
+                  : rodando ? "bg-amber-100 text-amber-700" : "bg-stone-100 text-stone-400"}`}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {ok ? <path d="m5 12 5 5 9-10" /> : icone}
+                  </svg>
+                </span>
+                <div className="min-w-0">
+                  <p className="font-medium leading-tight">{titulo}</p>
+                  <p className="text-xs text-stone-500">
+                    {ok ? (ev.itens && !ev.itens.length ? "Nada encontrado" : feito) : rodando ? <span className="piscar">{fazendo}…</span> : "Aguardando"}
+                  </p>
+                </div>
+              </div>
+              {ok && !!ev.itens?.length && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {ev.itens.map((t, i) => (
+                    <span key={t} className="surgir rounded-full bg-white px-2.5 py-1 text-xs text-stone-700 ring-1 ring-stone-200"
+                      style={{ animationDelay: `${i * 80}ms` }}>{t}</span>
+                  ))}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-stone-200">
+        <div className="h-full rounded-full bg-amber-500 transition-all duration-700" style={{ width: `${Math.max(5, progresso * 100)}%` }} />
+      </div>
+      <p className="mt-2 text-center text-xs tabular-nums text-stone-500">{Math.floor((agora - inicio) / 1000)}s</p>
+    </div>
+  );
 }
 
+/* ───────────── 3. Resultado: abas ───────────── */
+function CausaCard({ c, i, explicacao }: { c: Causa; i: number; explicacao?: string }) {
+  return (
+    <article className="rounded-xl border border-stone-200 bg-white p-5" style={{ borderLeft: `6px solid ${calor(c.score)}` }}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="font-mono text-xs text-stone-500">#{i + 1} · {c.id} · {c.componente}</p>
+          <h3 className="mt-0.5 text-lg font-semibold">{c.nome}</h3>
+        </div>
+        <span className="rounded-lg px-2.5 py-1 font-mono text-sm font-bold tabular-nums"
+          style={{ background: calor(c.score), color: c.score > 0.6 ? "white" : "#1c1b19" }}>{pct(c.score)}</span>
+      </div>
+      <div className="mt-3 grid gap-5 md:grid-cols-3">
+        <div>
+          {explicacao && <p className="text-stone-700">{explicacao}</p>}
+          <ul className="mt-2 rounded-lg bg-stone-50 p-2 font-mono text-xs text-stone-600">
+            {c.evidencias.map((e) => <li key={e.sintoma}>({e.sintoma}) -[INDICA {e.prob}]→ ({c.id})</li>)}
+          </ul>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Como confirmar</p>
+          <ul className="mt-1 list-disc pl-5 text-sm">{c.testes.map((t) => <li key={t.nome}>{t.nome}</li>)}</ul>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Como resolver</p>
+          <ul className="mt-1 flex flex-col gap-1.5 text-sm">
+            {c.solucoes.map((s) => (
+              <li key={s.nome} className="flex flex-wrap items-center gap-2">
+                {s.nome}
+                <Chip className={CUSTO[s.custo].c}>{CUSTO[s.custo].t}</Chip>
+                <Chip className="bg-stone-100 text-stone-700">{DIFIC[s.dificuldade]}</Chip>
+              </li>
+            ))}
+          </ul>
+          <a href={c.fonte.url} target="_blank" rel="noreferrer" className="mt-3 block text-xs text-stone-500 underline">
+            Fonte: {c.fonte.titulo}
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Overview({ res, fases }: { res: Resultado; fases: Record<number, Evento> }) {
+  const ranking = Object.entries(res.componentes).sort((a, b) => b[1] - a[1]);
+  const total = Object.values(fases).reduce((a, f) => a + (f.ms ?? 0), 0);
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      {/* X: visualização (2 colunas × 2 linhas) */}
+      <Card titulo="Visualização" className="lg:col-span-2 lg:row-span-2">
+        <Pc probs={res.componentes} />
+        <div className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-3">
+          {ranking.slice(0, 6).map(([id, p]) => (
+            <div key={id} className="text-sm text-stone-500">
+              <div className="flex justify-between"><span>{COMPONENTES[id]}</span><b className="tabular-nums">{pct(p)}</b></div>
+              <div className="mt-1 h-2 rounded bg-stone-100"><div className="h-2 rounded" style={{ width: pct(p), background: calor(p) }} /></div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 flex items-center gap-3 text-xs text-stone-500">
+          <span className="font-mono">0</span>
+          <div className="h-2 flex-1 rounded" style={{ background: `linear-gradient(to right, ${calor(0.01)}, ${calor(0.5)}, ${calor(1)})` }} />
+          <span className="font-mono">1</span>
+          <span className="ml-3 inline-block h-3 w-3 rounded-sm border border-stone-500" style={{ background: calor(0) }} /> sem evidência
+        </div>
+      </Card>
+
+      {/* Y: resumo */}
+      <Card titulo="Resumo">
+        <p className="leading-relaxed">{res.sintese.resumo}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {res.sintomas.map((s) => (
+            <Chip key={s.id} className="bg-amber-100 text-amber-900"><span className="font-mono">{s.id}</span> {s.nome}</Chip>
+          ))}
+        </div>
+        {res.sintese.recomendacao && (
+          <div className="mt-4 rounded-lg border-2 border-emerald-600 bg-emerald-50 p-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">Por onde começar</p>
+            <p className="mt-1 text-sm text-emerald-950">{res.sintese.recomendacao}</p>
+          </div>
+        )}
+      </Card>
+
+      {/* Z: grafo acionado */}
+      <Card titulo="Grafo acionado">
+        <dl className="grid grid-cols-2 gap-3">
+          {([
+            ["Sintomas de entrada", res.grafo.sintomas],
+            ["Arestas INDICA", res.grafo.arestasIndica],
+            ["Causas alcançadas", res.grafo.causas],
+            ["Componentes", res.grafo.componentes],
+          ] as const).map(([k, v]) => (
+            <div key={k} className="flex flex-col-reverse rounded-lg bg-stone-50 p-2">
+              <dt className="text-xs text-stone-500">{k}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <ul className="mt-3 flex flex-col gap-1 text-sm">
+          {FASES.map(({ n, titulo, tipo }) => (
+            <li key={n} className="flex justify-between gap-2">
+              <span>{n}. {titulo} <span className="font-mono text-xs text-stone-500">{tipo}</span></span>
+              <span className="font-mono text-xs tabular-nums text-stone-500">{seg(fases[n]?.ms)}</span>
+            </li>
+          ))}
+          <li className="flex justify-between border-t border-stone-100 pt-1 font-medium">
+            <span>Total</span><span className="font-mono text-xs tabular-nums">{seg(total)}</span>
+          </li>
+        </ul>
+      </Card>
+
+      {/* W: causas prováveis, uma por linha */}
+      {res.causas.map((c, i) => (
+        <div key={c.id} className="lg:col-span-3"><CausaCard c={c} i={i} explicacao={res.sintese.explicacoes[c.id]} /></div>
+      ))}
+    </div>
+  );
+}
+
+function Consulta({ res, fases }: { res: Resultado; fases: Record<number, Evento> }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <Card titulo="Pipeline GraphRAG">
+        <ol className="flex flex-col gap-6">
+          {FASES.map(({ n, titulo, tipo }) => {
+            const ev = fases[n];
+            return (
+              <li key={n}>
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-900 text-xs font-bold text-white">{n}</span>
+                  <h3 className="font-semibold">{titulo}</h3>
+                  <span className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-xs text-stone-600">{tipo}</span>
+                  <span className="font-mono text-xs text-stone-500">{seg(ev?.ms)}</span>
+                </div>
+                {ev && (
+                  <div className="ml-8 mt-2 flex flex-col gap-2 text-sm">
+                    <p className="text-stone-600"><b className="font-medium text-stone-800">Fazendo:</b> {ev.detalhe}</p>
+                    {ev.codigo && <Codigo texto={ev.codigo} />}
+                    <p className="text-stone-600"><b className="font-medium text-stone-800">Resultado:</b> {ev.resultado}</p>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card titulo="Sintomas reconhecidos (nós de entrada)">
+          <ul className="flex flex-col gap-2 text-sm">
+            {res.sintomas.map((s) => (
+              <li key={s.id}><span className="font-mono text-xs text-stone-500">{s.id}</span> <b className="font-medium">{s.nome}</b>
+                <span className="text-stone-600"> · {s.descricao}</span></li>
+            ))}
+          </ul>
+        </Card>
+        <Card titulo="Caminhos percorridos e cálculo do score">
+          <ul className="flex flex-col gap-3 font-mono text-xs text-stone-700">
+            {res.causas.map((c) => (
+              <li key={c.id}>
+                {c.evidencias.map((e) => <div key={e.sintoma}>({e.sintoma}) -[INDICA {e.prob}]→ ({c.id})</div>)}
+                <div className="text-stone-500">score = 1 − {c.evidencias.map((e) => `(1 − ${e.prob})`).join(" × ")} = <b>{c.score.toFixed(2)}</b></div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
+      <Card titulo="Consulta Cypher completa">
+        <Codigo texto={res.cypher.split("\n").map((l) => l.trim()).join("\n")} />
+      </Card>
+    </div>
+  );
+}
+
+function Testes({ res }: { res: Resultado }) {
+  const como = (nome: string) => res.causas.flatMap((c) => c.testes).find((t) => t.nome === nome)?.como;
+  return (
+    <div className="flex flex-col gap-6">
+      {res.sintese.recomendacao && (
+        <div className="rounded-xl border-2 border-emerald-600 bg-emerald-50 p-5">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-emerald-800">Por onde começar</h2>
+          <p className="text-emerald-950">{res.sintese.recomendacao}</p>
+        </div>
+      )}
+      <Card titulo="Plano de testes (do mais simples ao mais caro)">
+        {res.sintese.passos.length ? (
+          <ol className="flex flex-col gap-4">
+            {res.sintese.passos.map((p, i) => (
+              <li key={i} className="flex gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-900 text-sm font-bold text-white">{i + 1}</span>
+                <div>
+                  <p className="font-medium">{p.acao}
+                    {p.causas.map((id) => <CausaChip key={id} id={id} c={res.causas.find((x) => x.id === id)} />)}
+                  </p>
+                  {como(p.acao) && <p className="mt-0.5 text-sm text-stone-700">{como(p.acao)}</p>}
+                  <p className="mt-0.5 text-sm text-stone-500">{p.motivo}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : <p className="text-stone-500">Nenhum teste sugerido para este relato.</p>}
+      </Card>
+    </div>
+  );
+}
+
+/* ───────────── Página ───────────── */
 export default function Home() {
   const [pergunta, setPergunta] = useState("");
   const [res, setRes] = useState<Resultado | null>(null);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
-  const [verExemplos, setVerExemplos] = useState(false);
+  const [fases, setFases] = useState<Record<number, Evento>>({});
+  const [inicio, setInicio] = useState(0);
+  const [aba, setAba] = useState<Aba>("Overview");
+  const [fluxoChat, setFluxoChat] = useState<PassoChat[][]>([]); // um grupo de passos por pergunta feita no chat
 
   async function enviar(texto = pergunta) {
     if (!texto.trim()) return;
@@ -52,182 +364,89 @@ export default function Home() {
     setCarregando(true);
     setErro("");
     setRes(null);
-    const r = await fetch("/api/diagnose", { method: "POST", body: JSON.stringify({ pergunta: texto }) });
-    const json = await r.json();
-    setCarregando(false);
-    if (!r.ok) setErro(json.erro);
-    else setRes(json);
+    setFases({});
+    setFluxoChat([]);
+    setAba("Overview");
+    setInicio(Date.now());
+    try {
+      const r = await fetch("/api/diagnose", { method: "POST", body: JSON.stringify({ pergunta: texto }) });
+      if (!r.ok || !r.body) return setErro((await r.json()).erro);
+      // Lê o NDJSON linha a linha: eventos de fase chegam ao vivo, o resultado no fim.
+      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = "";
+      const t0 = Date.now();
+      const stream: { t: number; linha: string }[] = []; // cada linha recebida, crua, com o instante de chegada (debug)
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += value;
+        const linhas = buf.split("\n");
+        buf = linhas.pop()!;
+        for (const l of linhas.filter(Boolean)) {
+          stream.push({ t: Date.now() - t0, linha: l });
+          const ev = JSON.parse(l);
+          if (ev.tipo === "fase") setFases((f) => ({ ...f, [ev.fase]: ev }));
+          else if (ev.tipo === "resultado") setRes({ ...ev, stream });
+          else if (ev.tipo === "erro") setErro(ev.erro);
+        }
+      }
+    } catch {
+      setErro("Falha de conexão com o servidor.");
+    } finally {
+      setCarregando(false);
+    }
   }
 
-  const ranking = Object.entries(res?.componentes ?? {}).sort((a, b) => b[1] - a[1]);
-  const alertas = res?.causas.filter((c) => c.alerta) ?? [];
+  if (carregando || !res)
+    return <main><Inicio pergunta={pergunta} setPergunta={setPergunta} enviar={enviar} erro={erro} carregando={carregando} fases={fases} inicio={inicio} /></main>;
 
+  const alertas = res.causas.filter((c) => c.alerta);
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-10">
-      <header className="mb-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-stone-500">Sistema especialista · Memgraph + GraphRAG</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Diagnóstico de falhas em PCs e notebooks</h1>
-        <p className="mt-2 max-w-2xl text-stone-600">
-          Descreva o defeito com suas palavras. A resposta é montada a partir dos caminhos
-          sintoma → causa → teste → solução do grafo de conhecimento.
-        </p>
-      </header>
-
-      <form onSubmit={(e) => { e.preventDefault(); enviar(); }} className="flex flex-col gap-3">
-        <label htmlFor="pergunta" className="sr-only">Descrição do problema</label>
-        <textarea
-          id="pergunta"
-          value={pergunta}
-          onChange={(e) => setPergunta(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } }}
-          rows={3}
-          placeholder="Ex.: meu notebook desliga sozinho e a ventoinha está muito barulhenta"
-          className="w-full resize-none rounded-lg border border-stone-300 bg-white p-4 text-base outline-none focus:border-stone-800"
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <button disabled={carregando} className="rounded-lg bg-stone-900 px-5 py-2 font-medium text-white disabled:opacity-50">
-            {carregando ? "Consultando o grafo…" : "Diagnosticar"}
-          </button>
-          {verExemplos && EXEMPLOS.map((ex) => (
-            <button type="button" key={ex} onClick={() => enviar(ex)}
-              className="rounded-full border border-stone-300 px-3 py-1 text-sm text-stone-600 hover:border-stone-800 hover:text-stone-900">
-              {ex.length > 42 ? ex.slice(0, 42) + "…" : ex}
-            </button>
-          ))}
-          <button type="button" onClick={() => setVerExemplos(!verExemplos)} aria-expanded={verExemplos}
-            aria-label={verExemplos ? "Ocultar exemplos de perguntas" : "Mostrar exemplos de perguntas"}
-            title={verExemplos ? "Ocultar exemplos" : "Exemplos"}
-            className="h-10 min-w-10 rounded-lg border border-stone-300 px-3 text-base font-bold tracking-widest text-stone-600 hover:border-stone-800 hover:text-stone-900">
-            {verExemplos ? "×" : "…"}
-          </button>
-        </div>
-      </form>
-
-      {erro && <p className="mt-6 rounded-lg bg-red-50 p-4 text-red-800">{erro}</p>}
-
-      {/* Mapa de suspeita: aparece antes do diagnóstico */}
-      <Card titulo="Visualização" className="mt-8">
-        <div className="grid items-center gap-6 lg:grid-cols-[1fr_260px]">
-          <div><Pc probs={res?.componentes ?? {}} /></div>
-          <div>
-            {ranking.length ? (
-              <ol className="flex flex-col gap-2">
-                {ranking.slice(0, 6).map(([id, p]) => (
-                  <li key={id} className="text-sm">
-                    <div className="flex justify-between"><span>{COMPONENTES[id]}</span><b className="tabular-nums">{pct(p)}</b></div>
-                    <div className="mt-1 h-2 rounded bg-stone-100">
-                      <div className="h-2 rounded" style={{ width: pct(p), background: calor(p) }} />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="text-sm text-stone-500">Descreva um defeito para ver quais peças são mais suspeitas.</p>
-            )}
-            <div className="mt-5 text-xs text-stone-500">
-              <div className="h-2.5 rounded" style={{ background: `linear-gradient(to right, ${calor(0.01)}, ${calor(0.5)}, ${calor(1)})` }} />
-              <div className="mt-1 flex justify-between font-mono"><span>0</span><span>0,5</span><span>1</span></div>
-              <p className="mt-2 flex items-center gap-2">
-                <span className="inline-block h-3 w-3 rounded-sm border border-stone-400" style={{ background: calor(0) }} />
-                sem evidência
-              </p>
-            </div>
+    <main className="mx-auto w-full max-w-6xl px-6 py-8">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <Mascote humor={alertas.length ? "alerta" : "neutro"} className="h-20 w-auto shrink-0" />
+          <div className="min-w-0">
+          <p className="font-mono text-xs uppercase tracking-widest text-stone-500">Diagnóstico</p>
+          <h1 className="mt-1 text-xl font-semibold">“{pergunta}”</h1>
           </div>
         </div>
-      </Card>
+        <button onClick={() => { setRes(null); setPergunta(""); setFases({}); setFluxoChat([]); }}
+          className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:border-stone-800">
+          Novo diagnóstico
+        </button>
+      </header>
 
-      {res && (
-        <div className="mt-6 flex flex-col gap-6">
-          {alertas.map((c) => (
-            <div key={c.id} role="alert" className="rounded-xl border-2 border-red-600 bg-red-50 p-4 font-medium text-red-900">
-              ⚠ {c.alerta} <span className="font-normal">({c.nome})</span>
-            </div>
-          ))}
-
-          <Card titulo="Resumo">
-            <p className="text-lg leading-relaxed">{res.sintese.resumo}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {res.sintomas.map((s) => (
-                <Chip key={s.id} className="bg-amber-100 text-amber-900"><span className="font-mono">{s.id}</span> {s.nome}</Chip>
-              ))}
-            </div>
-          </Card>
-
-          {res.causas.length > 0 && (
-            <div>
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-stone-500">Causas prováveis</h2>
-              <div className="grid gap-4 md:grid-cols-2">
-                {res.causas.map((c, i) => (
-                  <article key={c.id} className="rounded-xl border border-stone-200 bg-white p-5"
-                    style={{ borderLeft: `6px solid ${calor(c.score)}` }}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-mono text-xs text-stone-500">#{i + 1} · {c.id} · {c.componente}</p>
-                        <h3 className="mt-0.5 font-semibold">{c.nome}</h3>
-                      </div>
-                      <span className="rounded-lg px-2.5 py-1 font-mono text-sm font-bold tabular-nums"
-                        style={{ background: calor(c.score), color: c.score > 0.6 ? "white" : "#1c1b19" }}>{pct(c.score)}</span>
-                    </div>
-                    {res.sintese.explicacoes[c.id] && <p className="mt-3 text-stone-700">{res.sintese.explicacoes[c.id]}</p>}
-
-                    <ul className="mt-3 rounded-lg bg-stone-50 p-2 font-mono text-xs text-stone-600">
-                      {c.evidencias.map((e) => <li key={e.sintoma}>({e.sintoma}) -[INDICA {e.prob}]→ ({c.id})</li>)}
-                    </ul>
-
-                    <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-stone-500">Como confirmar</p>
-                    <ul className="mt-1 list-disc pl-5 text-sm">{c.testes.map((t) => <li key={t.nome}>{t.nome}</li>)}</ul>
-
-                    <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-stone-500">Como resolver</p>
-                    <ul className="mt-1 flex flex-col gap-1.5 text-sm">
-                      {c.solucoes.map((s) => (
-                        <li key={s.nome} className="flex flex-wrap items-center gap-2">
-                          {s.nome}
-                          <Chip className={CUSTO[s.custo].c}>{CUSTO[s.custo].t}</Chip>
-                          <Chip className="bg-stone-100 text-stone-700">{DIFIC[s.dificuldade]}</Chip>
-                        </li>
-                      ))}
-                    </ul>
-                    <a href={c.fonte.url} target="_blank" rel="noreferrer" className="mt-3 block text-xs text-stone-500 underline">
-                      Fonte: {c.fonte.titulo}
-                    </a>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {res.sintese.passos.length > 0 && (
-            <Card titulo="Plano de testes (do mais simples ao mais caro)">
-              <ol className="flex flex-col gap-3">
-                {res.sintese.passos.map((p, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-900 text-sm font-bold text-white">{i + 1}</span>
-                    <div>
-                      <p className="font-medium">{p.acao}{" "}
-                        {p.causas.map((id) => {
-                          const c = res.causas.find((x) => x.id === id);
-                          return (
-                            <span key={id} className="ml-1 inline-block rounded-full px-2 py-0.5 font-mono text-xs"
-                              style={{ background: calor(c?.score), color: (c?.score ?? 0) > 0.6 ? "white" : "#1c1b19" }}>{id}</span>
-                          );
-                        })}
-                      </p>
-                      <p className="text-sm text-stone-600">{p.motivo}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Card>
-          )}
-
-          {res.sintese.recomendacao && (
-            <div className="rounded-xl border-2 border-emerald-600 bg-emerald-50 p-5">
-              <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-emerald-800">Por onde começar</h2>
-              <p className="text-emerald-950">{res.sintese.recomendacao}</p>
-            </div>
-          )}
+      {alertas.map((c) => (
+        <div key={c.id} role="alert" className="mt-4 rounded-xl border-2 border-red-600 bg-red-50 p-4 font-medium text-red-900">
+          ⚠ {c.alerta} <span className="font-normal">({c.nome})</span>
         </div>
-      )}
+      ))}
+
+      <div role="tablist" aria-label="Seções do diagnóstico" className="mt-6 flex gap-1 overflow-x-auto border-b border-stone-200">
+        {ABAS.map(({ nome, icone }) => (
+          <Fragment key={nome}>
+          {/* Divisor: abas de uso à esquerda, abas técnicas (processo RAG/grafo) à direita */}
+          {(nome === "Consulta" || nome === "Chat") && <span aria-hidden="true" className="mx-2 my-2 w-px self-stretch bg-stone-300" />}
+          <button role="tab" aria-selected={aba === nome} onClick={() => setAba(nome)}
+            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-medium ${aba === nome ? "border-stone-900 text-stone-900" : "border-transparent text-stone-500 hover:text-stone-800"}`}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icone}</svg>
+            {nome}
+          </button>
+          </Fragment>
+        ))}
+      </div>
+
+      <div role="tabpanel" className="mt-6">
+        {aba === "Overview" && <Overview res={res} fases={fases} />}
+        {aba === "Consulta" && <Consulta res={res} fases={fases} />}
+        {aba === "Testes" && <Testes res={res} />}
+        {aba === "Grafo" && <Grafo res={res} />}
+        {aba === "Soluções" && <Solucoes res={res} />}
+        {aba === "Arquitetura" && <Arquitetura res={res} fluxoChat={fluxoChat} />}
+        {/* Escondido em vez de desmontado: a conversa continua ao trocar de aba */}
+        <div hidden={aba !== "Chat"}><Chat res={res} pergunta={pergunta} onFluxo={(f) => setFluxoChat((g) => [...g, f])} /></div>
+      </div>
     </main>
   );
 }
