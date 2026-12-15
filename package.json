@@ -9,7 +9,9 @@
     "lint": "eslint",
     "load": "tsx scripts/load.ts",
     "eval": "tsx --env-file=.env scripts/eval.ts",
-    "eval:modelos": "tsx --env-file=.env scripts/eval-modelos.ts"
+    "eval:modelos": "tsx --env-file=.env scripts/eval-modelos.ts",
+    "add": "tsx scripts/add.ts",
+    "test:add": "tsx scripts/add.test.ts"
   },
   "dependencies": {
     "neo4j-driver": "^6.3.2",
