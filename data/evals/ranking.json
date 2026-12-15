@@ -1,0 +1,226 @@
+{
+ "quando": "2026-12-15T03:51:02.468Z",
+ "modelo": "anthropic/claude-haiku-5.5",
+ "top1": 16,
+ "top3": 18,
+ "casos": [
+  {
+   "relato": "Aperto o botão e não acontece absolutamente nada, nem luz acende, e senti cheiro de queimado",
+   "esperada": "C01",
+   "causas": [
+    "C01",
+    "C10",
+    "C02"
+   ],
+   "sintomas": [
+    "S01",
+    "S28"
+   ]
+  },
+  {
+   "relato": "O PC liga, faz uns bipes e não dá imagem nenhuma, mexi nele ontem pra limpar",
+   "esperada": "C06",
+   "causas": [
+    "C06",
+    "C07",
+    "C13"
+   ],
+   "sintomas": [
+    "S02",
+    "S03"
+   ]
+  },
+  {
+   "relato": "Notebook fica pelando e desliga sozinho depois de uns minutos, a ventoinha está fazendo barulho",
+   "esperada": "C12",
+   "causas": [
+    "C12",
+    "C11",
+    "C01"
+   ],
+   "sintomas": [
+    "S04",
+    "S09",
+    "S10"
+   ]
+  },
+  {
+   "relato": "Toda vez que ligo o computador a data e a hora voltam para 2009",
+   "esperada": "C08",
+   "causas": [
+    "C08"
+   ],
+   "sintomas": [
+    "S21"
+   ]
+  },
+  {
+   "relato": "O touchpad do meu notebook está levantando e a bateria não segura carga",
+   "esperada": "C05",
+   "causas": [
+    "C05",
+    "C04",
+    "C27"
+   ],
+   "sintomas": [
+    "S18",
+    "S20"
+   ]
+  },
+  {
+   "relato": "A bateria do notebook dura uns 20 minutos só, ele tem 5 anos",
+   "esperada": "C04",
+   "causas": [
+    "C04",
+    "C27"
+   ],
+   "sintomas": [
+    "S18"
+   ]
+  },
+  {
+   "relato": "O HD está fazendo uns cliques estranhos e uns arquivos sumiram",
+   "esperada": "C17",
+   "causas": [
+    "C17",
+    "C30",
+    "C07"
+   ],
+   "sintomas": [
+    "S11",
+    "S24"
+   ]
+  },
+  {
+   "relato": "Depois de instalar um driver novo começou a dar tela azul",
+   "esperada": "C25",
+   "causas": [
+    "C25",
+    "C14",
+    "C22"
+   ],
+   "sintomas": [
+    "S06",
+    "S26"
+   ]
+  },
+  {
+   "relato": "Tela azul toda hora desde que ativei o XMP da memória",
+   "esperada": "C29",
+   "causas": [
+    "C29",
+    "C07",
+    "C25"
+   ],
+   "sintomas": [
+    "S06",
+    "S31"
+   ]
+  },
+  {
+   "relato": "Aparece no bootable device quando ligo, mas o HD aparece na BIOS? não sei, mexi nos cabos",
+   "esperada": "C30",
+   "causas": [
+    "C09",
+    "C30",
+    "C17"
+   ],
+   "sintomas": [
+    "S12"
+   ]
+  },
+  {
+   "relato": "Depois da atualização do Windows fica em loop de reparo automático",
+   "esperada": "C22",
+   "causas": [
+    "C22",
+    "C25",
+    "C20"
+   ],
+   "sintomas": [
+    "S13",
+    "S26"
+   ]
+  },
+  {
+   "relato": "Notebook liga mas a tela fica preta, com a lanterna dá pra ver a imagem bem fraquinha",
+   "esperada": "C16",
+   "causas": [
+    "C16"
+   ],
+   "sintomas": [
+    "S15"
+   ]
+  },
+  {
+   "relato": "Imagem cheia de listras e quadradinhos coloridos, principalmente em jogos",
+   "esperada": "C13",
+   "causas": [
+    "C13",
+    "C14",
+    "C11"
+   ],
+   "sintomas": [
+    "S14"
+   ]
+  },
+  {
+   "relato": "Navegador abrindo propaganda sozinho e apareceram programas que eu não instalei",
+   "esperada": "C23",
+   "causas": [
+    "C23"
+   ],
+   "sintomas": [
+    "S25"
+   ]
+  },
+  {
+   "relato": "O Wi-Fi sumiu, nem aparece mais o ícone de redes",
+   "esperada": "C26",
+   "causas": [
+    "C26",
+    "C22"
+   ],
+   "sintomas": [
+    "S22"
+   ]
+  },
+  {
+   "relato": "Computador muito lento para tudo, demora 5 minutos pra ligar, disco em 100%",
+   "esperada": "C19",
+   "causas": [
+    "C19",
+    "C24",
+    "C17"
+   ],
+   "sintomas": [
+    "S07",
+    "S08",
+    "S27"
+   ]
+  },
+  {
+   "relato": "Comprei uma placa de vídeo nova e agora o PC desliga quando abro jogo",
+   "esperada": "C28",
+   "causas": [
+    "C12",
+    "C11",
+    "C28"
+   ],
+   "sintomas": [
+    "S04",
+    "S23"
+   ]
+  },
+  {
+   "relato": "Resolução da tela ficou baixinha e não consigo mudar",
+   "esperada": "C14",
+   "causas": [
+    "C14"
+   ],
+   "sintomas": [
+    "S29"
+   ]
+  }
+ ]
+}
