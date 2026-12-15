@@ -1,8 +1,14 @@
 "use client";
 import { useState } from "react";
-import type { Causa } from "@/lib/graphrag";
+import type { Causa, Sintese } from "@/lib/graphrag";
+import { COMPONENTES, Pc, calor } from "./pc";
 
-type Resultado = { sintomas: { id: string; nome: string }[]; causas: Causa[]; resposta: string };
+type Resultado = {
+  sintomas: { id: string; nome: string }[];
+  causas: Causa[];
+  componentes: Record<string, number>;
+  sintese: Sintese;
+};
 
 const EXEMPLOS = [
   "Meu PC liga, as ventoinhas giram, mas não aparece nada no monitor e ele apita",
@@ -11,14 +17,34 @@ const EXEMPLOS = [
   "Depois da atualização do Windows fica em loop de reparo automático",
   "Computador muito lento, disco sempre em 100% no gerenciador de tarefas",
 ];
-const CUSTO = ["grátis", "baixo", "médio", "alto"];
+const CUSTO = [
+  { t: "grátis", c: "bg-emerald-100 text-emerald-800" },
+  { t: "custo baixo", c: "bg-lime-100 text-lime-800" },
+  { t: "custo médio", c: "bg-amber-100 text-amber-800" },
+  { t: "custo alto", c: "bg-red-100 text-red-800" },
+];
 const DIFIC = ["", "leigo", "intermediário", "técnico"];
+const pct = (p: number) => `${Math.round(p * 100)}%`;
+
+function Card({ titulo, children, className = "" }: { titulo?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-xl border border-stone-200 bg-white p-5 ${className}`}>
+      {titulo && <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-stone-500">{titulo}</h2>}
+      {children}
+    </section>
+  );
+}
+
+function Chip({ children, className }: { children: React.ReactNode; className: string }) {
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
+}
 
 export default function Home() {
   const [pergunta, setPergunta] = useState("");
   const [res, setRes] = useState<Resultado | null>(null);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [verExemplos, setVerExemplos] = useState(false);
 
   async function enviar(texto = pergunta) {
     if (!texto.trim()) return;
@@ -32,6 +58,9 @@ export default function Home() {
     if (!r.ok) setErro(json.erro);
     else setRes(json);
   }
+
+  const ranking = Object.entries(res?.componentes ?? {}).sort((a, b) => b[1] - a[1]);
+  const alertas = res?.causas.filter((c) => c.alerta) ?? [];
 
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-10">
@@ -59,60 +88,144 @@ export default function Home() {
           <button disabled={carregando} className="rounded-lg bg-stone-900 px-5 py-2 font-medium text-white disabled:opacity-50">
             {carregando ? "Consultando o grafo…" : "Diagnosticar"}
           </button>
-          {EXEMPLOS.map((ex) => (
+          {verExemplos && EXEMPLOS.map((ex) => (
             <button type="button" key={ex} onClick={() => enviar(ex)}
               className="rounded-full border border-stone-300 px-3 py-1 text-sm text-stone-600 hover:border-stone-800 hover:text-stone-900">
               {ex.length > 42 ? ex.slice(0, 42) + "…" : ex}
             </button>
           ))}
+          <button type="button" onClick={() => setVerExemplos(!verExemplos)} aria-expanded={verExemplos}
+            aria-label={verExemplos ? "Ocultar exemplos de perguntas" : "Mostrar exemplos de perguntas"}
+            title={verExemplos ? "Ocultar exemplos" : "Exemplos"}
+            className="h-10 min-w-10 rounded-lg border border-stone-300 px-3 text-base font-bold tracking-widest text-stone-600 hover:border-stone-800 hover:text-stone-900">
+            {verExemplos ? "×" : "…"}
+          </button>
         </div>
       </form>
 
       {erro && <p className="mt-6 rounded-lg bg-red-50 p-4 text-red-800">{erro}</p>}
 
-      {res && (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_420px]">
-          <section>
-            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">Diagnóstico</h2>
-            <div className="whitespace-pre-wrap rounded-lg border border-stone-200 bg-white p-5 leading-relaxed">{res.resposta}</div>
-          </section>
-
-          <aside>
-            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-500">Evidência no grafo</h2>
-            <div className="mb-4 flex flex-wrap gap-2">
-              {res.sintomas.length ? res.sintomas.map((s) => (
-                <span key={s.id} className="rounded-full bg-amber-100 px-3 py-1 text-sm text-amber-900">
-                  <span className="font-mono text-xs">{s.id}</span> {s.nome}
-                </span>
-              )) : <span className="text-sm text-stone-500">Nenhum sintoma do catálogo reconhecido.</span>}
+      {/* Mapa de suspeita: aparece antes do diagnóstico */}
+      <Card titulo="Visualização" className="mt-8">
+        <div className="grid items-center gap-6 lg:grid-cols-[1fr_260px]">
+          <div><Pc probs={res?.componentes ?? {}} /></div>
+          <div>
+            {ranking.length ? (
+              <ol className="flex flex-col gap-2">
+                {ranking.slice(0, 6).map(([id, p]) => (
+                  <li key={id} className="text-sm">
+                    <div className="flex justify-between"><span>{COMPONENTES[id]}</span><b className="tabular-nums">{pct(p)}</b></div>
+                    <div className="mt-1 h-2 rounded bg-stone-100">
+                      <div className="h-2 rounded" style={{ width: pct(p), background: calor(p) }} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-stone-500">Descreva um defeito para ver quais peças são mais suspeitas.</p>
+            )}
+            <div className="mt-5 text-xs text-stone-500">
+              <div className="h-2.5 rounded" style={{ background: `linear-gradient(to right, ${calor(0.01)}, ${calor(0.5)}, ${calor(1)})` }} />
+              <div className="mt-1 flex justify-between font-mono"><span>0</span><span>0,5</span><span>1</span></div>
+              <p className="mt-2 flex items-center gap-2">
+                <span className="inline-block h-3 w-3 rounded-sm border border-stone-400" style={{ background: calor(0) }} />
+                sem evidência
+              </p>
             </div>
+          </div>
+        </div>
+      </Card>
 
-            <ol className="flex flex-col gap-3">
-              {res.causas.map((c) => (
-                <li key={c.id} className="rounded-lg border border-stone-200 bg-white p-4 text-sm">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="font-medium"><span className="font-mono text-xs text-stone-500">{c.id}</span> {c.nome}</p>
-                    <span className="font-mono text-xs tabular-nums">{(c.score * 100).toFixed(0)}%</span>
-                  </div>
-                  <div className="mt-2 h-1.5 rounded bg-stone-100">
-                    <div className="h-1.5 rounded bg-stone-800" style={{ width: `${c.score * 100}%` }} />
-                  </div>
-                  {c.alerta && <p className="mt-2 rounded bg-red-50 px-2 py-1 font-medium text-red-800">⚠ {c.alerta}</p>}
-                  <p className="mt-2 text-stone-500">Componente: {c.componente}</p>
-                  <ul className="mt-2 font-mono text-xs text-stone-600">
-                    {c.evidencias.map((e) => (
-                      <li key={e.sintoma}>({e.sintoma}) -[INDICA {e.prob}]→ ({c.id})</li>
-                    ))}
-                  </ul>
-                  <p className="mt-2"><b>Testes:</b> {c.testes.map((t) => t.nome).join(" · ")}</p>
-                  <p className="mt-1"><b>Soluções:</b> {c.solucoes.map((s) => `${s.nome} (custo ${CUSTO[s.custo]}, ${DIFIC[s.dificuldade]})`).join(" · ")}</p>
-                  <a href={c.fonte.url} target="_blank" rel="noreferrer" className="mt-2 block text-xs text-stone-500 underline">
-                    Fonte: {c.fonte.titulo}
-                  </a>
-                </li>
+      {res && (
+        <div className="mt-6 flex flex-col gap-6">
+          {alertas.map((c) => (
+            <div key={c.id} role="alert" className="rounded-xl border-2 border-red-600 bg-red-50 p-4 font-medium text-red-900">
+              ⚠ {c.alerta} <span className="font-normal">({c.nome})</span>
+            </div>
+          ))}
+
+          <Card titulo="Resumo">
+            <p className="text-lg leading-relaxed">{res.sintese.resumo}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {res.sintomas.map((s) => (
+                <Chip key={s.id} className="bg-amber-100 text-amber-900"><span className="font-mono">{s.id}</span> {s.nome}</Chip>
               ))}
-            </ol>
-          </aside>
+            </div>
+          </Card>
+
+          {res.causas.length > 0 && (
+            <div>
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-stone-500">Causas prováveis</h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                {res.causas.map((c, i) => (
+                  <article key={c.id} className="rounded-xl border border-stone-200 bg-white p-5"
+                    style={{ borderLeft: `6px solid ${calor(c.score)}` }}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-mono text-xs text-stone-500">#{i + 1} · {c.id} · {c.componente}</p>
+                        <h3 className="mt-0.5 font-semibold">{c.nome}</h3>
+                      </div>
+                      <span className="rounded-lg px-2.5 py-1 font-mono text-sm font-bold tabular-nums"
+                        style={{ background: calor(c.score), color: c.score > 0.6 ? "white" : "#1c1b19" }}>{pct(c.score)}</span>
+                    </div>
+                    {res.sintese.explicacoes[c.id] && <p className="mt-3 text-stone-700">{res.sintese.explicacoes[c.id]}</p>}
+
+                    <ul className="mt-3 rounded-lg bg-stone-50 p-2 font-mono text-xs text-stone-600">
+                      {c.evidencias.map((e) => <li key={e.sintoma}>({e.sintoma}) -[INDICA {e.prob}]→ ({c.id})</li>)}
+                    </ul>
+
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-stone-500">Como confirmar</p>
+                    <ul className="mt-1 list-disc pl-5 text-sm">{c.testes.map((t) => <li key={t.nome}>{t.nome}</li>)}</ul>
+
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-stone-500">Como resolver</p>
+                    <ul className="mt-1 flex flex-col gap-1.5 text-sm">
+                      {c.solucoes.map((s) => (
+                        <li key={s.nome} className="flex flex-wrap items-center gap-2">
+                          {s.nome}
+                          <Chip className={CUSTO[s.custo].c}>{CUSTO[s.custo].t}</Chip>
+                          <Chip className="bg-stone-100 text-stone-700">{DIFIC[s.dificuldade]}</Chip>
+                        </li>
+                      ))}
+                    </ul>
+                    <a href={c.fonte.url} target="_blank" rel="noreferrer" className="mt-3 block text-xs text-stone-500 underline">
+                      Fonte: {c.fonte.titulo}
+                    </a>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {res.sintese.passos.length > 0 && (
+            <Card titulo="Plano de testes (do mais simples ao mais caro)">
+              <ol className="flex flex-col gap-3">
+                {res.sintese.passos.map((p, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-900 text-sm font-bold text-white">{i + 1}</span>
+                    <div>
+                      <p className="font-medium">{p.acao}{" "}
+                        {p.causas.map((id) => {
+                          const c = res.causas.find((x) => x.id === id);
+                          return (
+                            <span key={id} className="ml-1 inline-block rounded-full px-2 py-0.5 font-mono text-xs"
+                              style={{ background: calor(c?.score), color: (c?.score ?? 0) > 0.6 ? "white" : "#1c1b19" }}>{id}</span>
+                          );
+                        })}
+                      </p>
+                      <p className="text-sm text-stone-600">{p.motivo}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+
+          {res.sintese.recomendacao && (
+            <div className="rounded-xl border-2 border-emerald-600 bg-emerald-50 p-5">
+              <h2 className="mb-1 text-xs font-semibold uppercase tracking-widest text-emerald-800">Por onde começar</h2>
+              <p className="text-emerald-950">{res.sintese.recomendacao}</p>
+            </div>
+          )}
         </div>
       )}
     </main>
