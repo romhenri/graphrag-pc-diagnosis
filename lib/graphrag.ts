@@ -14,6 +14,9 @@ export type Causa = {
 
 export const MODELO = process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-5.5";
 
+// O chat pode usar outro modelo (papel diferente: conversa, não extração/síntese). Sem a variável, usa o mesmo do pipeline.
+export const modeloChat = () => process.env.OPENROUTER_CHAT_MODEL || process.env.OPENROUTER_MODEL || MODELO;
+
 export type Mensagens = { role: string; content: string }[];
 
 // Requisição e resposta HTTP cruas de uma chamada ao LLM (para o debug da aba Arquitetura). A chave nunca entra aqui.
@@ -234,5 +237,5 @@ export async function diagnosticar(pergunta: string, emit: (e: Evento) => void =
   // Conteúdo destes dois passos é o próprio resultado e o stream: o navegador preenche com o que recebeu de fato.
   troca("pipeline", "api", "Resultado (objeto completo)", "");
   troca("api", "navegador", "Stream NDJSON (linhas recebidas)", "");
-  return { sintomas, causas, componentes: porComponente(todas), sintese, grafo, cypher: CYPHER, fluxo, modelo: MODELO };
+  return { sintomas, causas, componentes: porComponente(todas), sintese, grafo, cypher: CYPHER, fluxo, modelo: MODELO, modeloChat: modeloChat() };
 }
