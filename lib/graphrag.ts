@@ -17,6 +17,16 @@ export const MODELO = process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-5.
 // O chat pode usar outro modelo (papel diferente: conversa, não extração/síntese). Sem a variável, usa o mesmo do pipeline.
 export const modeloChat = () => process.env.OPENROUTER_CHAT_MODEL || process.env.OPENROUTER_MODEL || MODELO;
 
+// Parâmetros do GraphRAG, num lugar só: o código usa estes valores e a página /rag os exibe.
+export const PARAMETROS = {
+  temperatura: 0,         // determinístico: mesmo relato, mesmo resultado
+  limitePercurso: 50,     // causas trazidas pelo Cypher (todas as alcançáveis cabem; usadas na suspeita por componente)
+  topCausas: 5,           // causas enviadas à síntese e mostradas nos cards
+  maxPassos: 6,           // testes no plano gerado pela síntese
+  maxRelato: 2000,        // caracteres do relato (validado em /api/diagnose)
+  chat: { topCausas: 5, maxMensagens: 30, maxCaracteres: 2000 },
+};
+
 export type Mensagens = { role: string; content: string }[];
 
 // Requisição e resposta HTTP cruas de uma chamada ao LLM (para o debug da aba Arquitetura). A chave nunca entra aqui.
@@ -24,7 +34,7 @@ export type Http = { requisicao: object; resposta: object; ms: number };
 
 export async function llm(messages: Mensagens, json = false, dbg?: (h: Http) => void, modelo?: string): Promise<string> {
   // Modelo lido a cada chamada: o eval de modelos troca a variável em tempo de execução.
-  const corpo = { model: modelo ?? process.env.OPENROUTER_MODEL ?? MODELO, messages, temperature: 0, ...(json && { response_format: { type: "json_object" } }) };
+  const corpo = { model: modelo ?? process.env.OPENROUTER_MODEL ?? MODELO, messages, temperature: PARAMETROS.temperatura, ...(json && { response_format: { type: "json_object" } }) };
   const t0 = Date.now();
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
@@ -37,6 +47,28 @@ export async function llm(messages: Mensagens, json = false, dbg?: (h: Http) => 
   return data.choices[0].message.content;
 }
 
+// Prompts de sistema (exportados para a página /rag mostrar o texto exato).
+export const promptMapear = (catalogo: string) => `Você mapeia o relato de um usuário sobre defeito em PC/notebook para sintomas de um catálogo.
+Responda só JSON: {"sintomas": ["S01", ...]}. Use apenas IDs do catálogo que o relato descreve de fato. Nenhum = lista vazia.
+Catálogo:\n${catalogo}`;
+
+export const promptSintese = (contexto: string) => `Você é um técnico de manutenção de PCs. Escreva em português, frases curtas, sem markdown.
+Use SOMENTE o contexto do grafo abaixo; não acrescente causas, testes ou soluções que não estejam nele.
+Responda só JSON neste formato:
+{"resumo": "1 ou 2 frases com o quadro geral",
+ "explicacoes": {"<id da causa>": "1 frase: por que essa causa é provável, citando os sintomas"},
+ "passos": [{"acao": "nome de um teste do contexto", "causas": ["<ids que o teste verifica>"], "motivo": "1 frase"}],
+ "recomendacao": "1 ou 2 frases: por onde começar"}
+Em "passos" use no máximo ${PARAMETROS.maxPassos} testes, do mais simples e barato ao mais caro. Se não houver causas, explique no resumo que o relato
+não bate com nenhum sintoma conhecido e peça mais detalhes, com explicacoes {} e passos [].
+Contexto:\n${contexto}`;
+
+export const promptChat = (pergunta: string, subgrafo: string) => `Você é o Mouseilton, um rato robô, mascote de um sistema especialista de diagnóstico de PCs e notebooks. Fale em português, com simpatia e de forma direta, em texto simples (sem markdown), em no máximo 6 frases. Você já se apresentou ao usuário: não cumprimente nem se apresente de novo, vá direto à resposta.
+Use o subgrafo abaixo, recuperado do grafo de conhecimento para o relato do usuário, como fonte principal, e cite as causas pelo ID (ex.: C12). Você também pode usar seu conhecimento geral de hardware e software para explicar, detalhar passos ou responder o que o subgrafo não cobre: nesse caso, deixe claro que a informação não vem do grafo (ex.: "fora do grafo, ..."). Repita os alertas de segurança quando forem relevantes.
+Relato original: ${JSON.stringify(pergunta)}
+Subgrafo (causas ranqueadas por noisy-OR):
+${subgrafo}`;
+
 // Etapa 1: o LLM só escolhe IDs de um catálogo fechado vindo do grafo.
 export async function mapearSintomas(
   pergunta: string,
@@ -44,15 +76,7 @@ export async function mapearSintomas(
 ): Promise<Sintoma[]> {
   const catalogo = await run<Sintoma>("MATCH (s:Sintoma) RETURN s.id AS id, s.nome AS nome, s.descricao AS descricao ORDER BY id");
   const lista = catalogo.map((s) => `${s.id}: ${s.nome} (${s.descricao})`).join("\n");
-  const mensagens: Mensagens = [
-    {
-      role: "system",
-      content: `Você mapeia o relato de um usuário sobre defeito em PC/notebook para sintomas de um catálogo.
-Responda só JSON: {"sintomas": ["S01", ...]}. Use apenas IDs do catálogo que o relato descreve de fato. Nenhum = lista vazia.
-Catálogo:\n${lista}`,
-    },
-    { role: "user", content: pergunta },
-  ];
+  const mensagens: Mensagens = [{ role: "system", content: promptMapear(lista) }, { role: "user", content: pergunta }];
   let http!: Http;
   const out = await llm(mensagens, true, (h) => (http = h));
   const ids: string[] = JSON.parse(out.replace(/```(json)?/g, "")).sintomas ?? [];
@@ -101,22 +125,7 @@ export async function sintetizar(
   info?: (d: { bruto: string; mensagens: Mensagens; http: Http }) => void,
 ): Promise<Sintese> {
   const contexto = JSON.stringify({ sintomas_reconhecidos: sintomas.map((s) => s.nome), causas }, null, 1);
-  const mensagens: Mensagens = [
-    {
-      role: "system",
-      content: `Você é um técnico de manutenção de PCs. Escreva em português, frases curtas, sem markdown.
-Use SOMENTE o contexto do grafo abaixo; não acrescente causas, testes ou soluções que não estejam nele.
-Responda só JSON neste formato:
-{"resumo": "1 ou 2 frases com o quadro geral",
- "explicacoes": {"<id da causa>": "1 frase: por que essa causa é provável, citando os sintomas"},
- "passos": [{"acao": "nome de um teste do contexto", "causas": ["<ids que o teste verifica>"], "motivo": "1 frase"}],
- "recomendacao": "1 ou 2 frases: por onde começar"}
-Em "passos" use no máximo 6 testes, do mais simples e barato ao mais caro. Se não houver causas, explique no resumo que o relato
-não bate com nenhum sintoma conhecido e peça mais detalhes, com explicacoes {} e passos [].
-Contexto:\n${contexto}`,
-    },
-    { role: "user", content: pergunta },
-  ];
+  const mensagens: Mensagens = [{ role: "system", content: promptSintese(contexto) }, { role: "user", content: pergunta }];
   let http!: Http;
   const out = await llm(mensagens, true, (h) => (http = h));
   info?.({ bruto: out.trim(), mensagens, http });
@@ -202,7 +211,7 @@ export async function diagnosticar(pergunta: string, emit: (e: Evento) => void =
     async () => {
       if (!ids.length) return [];
       troca("pipeline", "memgraph", "Cypher: percurso + noisy-OR", `// $ids = ${JSON.stringify(ids)}\n${CYPHER.split("\n").map((l) => l.trim()).join("\n")}`);
-      const r = await buscarCausas(ids, 50);
+      const r = await buscarCausas(ids, PARAMETROS.limitePercurso);
       troca("memgraph", "pipeline", `Subgrafo: ${r.length} linha(s)`, json(r));
       return r;
     },
@@ -211,7 +220,7 @@ export async function diagnosticar(pergunta: string, emit: (e: Evento) => void =
       : "nenhuma causa alcançada",
     (r) => corta(["id    score  componente", ...r.map((c) => `${c.id}   ${c.score.toFixed(2)}   ${c.componente}`)].join("\n"), 8),
     (r) => [...new Set(r.slice(0, 5).map((c) => c.componente))]);
-  const causas = todas.slice(0, 5);
+  const causas = todas.slice(0, PARAMETROS.topCausas);
 
   const nTestes = causas.reduce((a, c) => a + c.testes.length, 0);
   const nSol = causas.reduce((a, c) => a + c.solucoes.length, 0);

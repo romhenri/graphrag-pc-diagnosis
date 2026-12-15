@@ -1,9 +1,9 @@
-import { diagnosticar } from "@/lib/graphrag";
+import { PARAMETROS, diagnosticar } from "@/lib/graphrag";
 
 // Responde em NDJSON: um evento por linha ({tipo:"fase"} ao vivo), terminando com {tipo:"resultado"} ou {tipo:"erro"}.
 export async function POST(request: Request) {
   const { pergunta } = await request.json();
-  if (typeof pergunta !== "string" || !pergunta.trim() || pergunta.length > 2000)
+  if (typeof pergunta !== "string" || !pergunta.trim() || pergunta.length > PARAMETROS.maxRelato)
     return Response.json({ erro: "Descreva o problema (até 2000 caracteres)." }, { status: 400 });
 
   const enc = new TextEncoder();
