@@ -1,6 +1,6 @@
 {
- "quando": "2026-12-15T16:23:46.013Z",
- "modelo": "anthropic/claude-haiku-5.5",
+ "quando": "2026-12-15T16:47:19.592Z",
+ "modelo": "deepseek/deepseek-v4.1-flash-1214",
  "top1": 16,
  "top3": 18,
  "casos": [
@@ -203,12 +203,11 @@
    "relato": "Comprei uma placa de vídeo nova e agora o PC desliga quando abro jogo",
    "esperada": "C28",
    "causas": [
-    "C12",
     "C11",
-    "C28"
+    "C28",
+    "C12"
    ],
    "sintomas": [
-    "S04",
     "S23"
    ]
   },

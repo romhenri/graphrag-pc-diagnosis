@@ -3,7 +3,7 @@
 // Grava data/evals/modelos.json, lido pela página /evals.
 // Uso: npm run eval:modelos [-- provedor/modelo ...]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { MODELO, mapearSintomas, buscarCausas, sintetizar, type Http } from "../lib/graphrag";
+import { MODELO, MODELO_ANTERIOR, mapearSintomas, buscarCausas, sintetizar, type Http } from "../lib/graphrag";
 import { driver } from "../lib/db";
 
 const MODELOS = process.argv.slice(2).length ? process.argv.slice(2) : [
@@ -56,6 +56,7 @@ async function main() {
     resultados.push({
       modelo,
       atual: modelo === MODELO,
+      anterior: modelo === MODELO_ANTERIOR,
       top1: soma((r) => +r.top1),
       top3: soma((r) => +r.top3),
       errosMapeamento: soma((r) => +(r.etapaErro === "mapeamento")),

@@ -23,6 +23,10 @@ function Barra({ n, d }: { n: number; d: number }) {
 
 export default function Evals() {
   const n = modelos.casos;
+  const custos = modelos.modelos.map((m) => m.custo);
+  const barato = Math.min(...custos), caro = Math.max(...custos);
+  const anterior = modelos.modelos.find((m) => "anterior" in m && m.anterior);
+  const atual = modelos.modelos.find((m) => m.atual);
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-10">
       <div>
@@ -38,6 +42,13 @@ export default function Evals() {
           Pipeline completo (mapeamento, grafo e síntese) com cada modelo. <b>Fora do grafo</b> conta passos e explicações
           da síntese que citam testes ou causas que não estão no subgrafo. Latência p50 soma mapeamento e síntese.
         </p>
+        {anterior && atual && (
+          <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            Modelo do pipeline trocado de <code className="font-mono text-xs">{anterior.modelo}</code> para{" "}
+            <code className="font-mono text-xs">{atual.modelo}</code>: mesmo acerto ({atual.top1}/{n} top-1, {atual.top3}/{n} top-3),{" "}
+            {atual.inventados} itens fora do grafo e custo {Math.round(100 * (1 - atual.custo / anterior.custo))}% menor.
+          </p>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-xs uppercase tracking-wider text-stone-500">
@@ -52,6 +63,7 @@ export default function Evals() {
                 <tr key={m.modelo} className={m.atual ? "bg-amber-50" : ""}>
                   <td className="py-2 pr-4 font-mono text-xs">
                     {m.modelo} {m.atual && <Chip className="ml-1 bg-amber-200 text-amber-900">atual</Chip>}
+                    {"anterior" in m && m.anterior && <Chip className="ml-1 bg-stone-200 text-stone-700">anterior</Chip>}
                   </td>
                   <td className="pr-4"><Barra n={m.top1} d={n} /></td>
                   <td className="pr-4"><Barra n={m.top3} d={n} /></td>
@@ -61,7 +73,12 @@ export default function Evals() {
                   </td>
                   <td className="pr-4 tabular-nums">{m.inventados}/{m.itens}</td>
                   <td className="pr-4 text-right tabular-nums">{(m.latenciaP50Ms / 1000).toFixed(1)} s</td>
-                  <td className="text-right tabular-nums">${m.custo.toFixed(4)}</td>
+                  <td className="text-right tabular-nums">
+                    {m.custo === barato && <Chip className="mr-1 bg-emerald-100 text-emerald-800">mais barato</Chip>}
+                    {m.custo === caro && <Chip className="mr-1 bg-red-100 text-red-800">mais caro</Chip>}
+                    ${m.custo.toFixed(4)}
+                    {anterior && <span className="block text-xs text-stone-500">{m === anterior ? "referência" : `${m.custo < anterior.custo ? "−" : "+"}${Math.round(Math.abs(100 * (1 - m.custo / anterior.custo)))}% vs anterior`}</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>
