@@ -1,17 +1,22 @@
 import { PARAMETROS, diagnosticar } from "@/lib/graphrag";
+import { respostasValidas } from "@/lib/perguntas";
 
-// Responde em NDJSON: um evento por linha ({tipo:"fase"} ao vivo), terminando com {tipo:"resultado"} ou {tipo:"erro"}.
+// Responde em NDJSON: um evento por linha ({tipo:"fase"} ao vivo), terminando com {tipo:"resultado"}, {tipo:"perguntas"} ou {tipo:"erro"}.
+// Depois de {tipo:"perguntas"}, o navegador reenvia o relato com `respostas`; {} significa que o usuário pulou.
 export async function POST(request: Request) {
-  const { pergunta } = await request.json();
+  const { pergunta, respostas } = await request.json();
   if (typeof pergunta !== "string" || !pergunta.trim() || pergunta.length > PARAMETROS.maxRelato)
     return Response.json({ erro: "Descreva o problema (até 2000 caracteres)." }, { status: 400 });
+
+  if (respostas !== undefined && !respostasValidas(respostas)) return Response.json({ erro: "Respostas inválidas." }, { status: 400 });
 
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     async start(ctrl) {
       const send = (o: object) => ctrl.enqueue(enc.encode(JSON.stringify(o) + "\n"));
       try {
-        send({ tipo: "resultado", ...(await diagnosticar(pergunta, send)) });
+        const r = await diagnosticar(pergunta, send, respostas);
+        send({ tipo: "perguntas" in r ? "perguntas" : "resultado", ...r });
       } catch (e) {
         console.error(e);
         send({ tipo: "erro", erro: "Falha ao consultar o grafo ou o LLM." });

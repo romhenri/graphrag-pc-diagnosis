@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { CYPHER, MODELO, PARAMETROS, buscarCausas, modeloChat, promptChat, promptMapear, promptSintese } from "@/lib/graphrag";
 import { run } from "@/lib/db";
+import { CYPHER_PERGUNTAS, CYPHER_NAO, MAX_PERGUNTAS, PESO_NAO, VAGO } from "@/lib/perguntas";
 import { calor } from "../pc";
 import { CUSTO, Card, Chip, Codigo, DIFIC, pct } from "../ui";
 
@@ -77,6 +78,12 @@ export default function Rag() {
               </li>
             ))}
           </ol>
+          <p className="mt-4 text-sm text-stone-600">
+            <b>Relato vago:</b> se nenhuma causa chega a {VAGO.toFixed(2)} depois da etapa 2, a interface faz até {MAX_PERGUNTAS} perguntas de sim ou não
+            antes da síntese. O grafo escolhe sintomas ainda não citados que levariam ao top 3 causas que ficaram fora dele e, se sobrar vaga, os que mais separam as suspeitas; o LLM não participa. Um &ldquo;sim&rdquo; soma
+            o sintoma ao percurso; um &ldquo;não&rdquo; multiplica o score das causas ligadas a ele por 1 − {PESO_NAO} × prob; &ldquo;não sei&rdquo; não muda nada. O ganho de acerto ainda não foi medido.
+          </p>
+          <Codigo texto={`${CYPHER_PERGUNTAS}\n\n${CYPHER_NAO}`} />
           <p className="mt-4 text-sm text-stone-600">
             Fora do pipeline, a interface calcula a <b>suspeita por componente</b> (seção 7) e o <b>chat</b> (seção 8) repete a
             etapa 2 para conversar sobre o mesmo subgrafo. Não há base vetorial nem embeddings: o vocabulário de sintomas é fechado e

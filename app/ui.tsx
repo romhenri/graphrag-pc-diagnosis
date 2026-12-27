@@ -3,10 +3,12 @@ import type { Causa, Sintese, Troca } from "@/lib/graphrag";
 
 // Passo do chat vindo de /api/chat (sem numeração; a aba Arquitetura numera em sequência ao diagnóstico).
 export type PassoChat = Omit<Troca, "n">;
+import type { Respostas } from "@/lib/perguntas";
 import { calor } from "./pc";
 
 export type Resultado = {
   sintomas: { id: string; nome: string; descricao: string }[];
+  respostas: Respostas; // vazio quando não houve perguntas
   causas: Causa[];
   componentes: Record<string, number>;
   sintese: Sintese;

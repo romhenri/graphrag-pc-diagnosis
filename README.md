@@ -92,6 +92,7 @@ npm run calibrar              # recalcula os pesos INDICA com os casos de treino
 npm run eval                  # avaliação top-1/top-3 nos casos de data/casos_teste.csv
 npm run eval:modelos          # compara modelos do OpenRouter nos mesmos casos
 npm run test:componentes      # checa se as porcentagens das peças somam 100%
+npm run test:perguntas        # checa a escolha das perguntas para relatos vagos
 npm run lint
 ```
 
@@ -119,6 +120,7 @@ npm run lint
 
 1. **Mapeamento:** o LLM recebe o relato e o catálogo de sintomas lido do grafo e devolve só IDs (JSON). IDs fora do catálogo são descartados.
 2. **Percurso:** Cypher ranqueia as causas por noisy-OR, `1 - Π(1 - prob)`, sobre as arestas `INDICA` dos sintomas reconhecidos, e traz testes, soluções (ordenadas por custo) e fonte de cada causa.
+   - **Relato vago:** se nenhuma causa chega a 0,5, o sistema faz até 3 perguntas de sim ou não (`lib/perguntas.ts`), escolhidas pelo grafo para resgatar causas que ficaram fora do top 3. Um "sim" soma o sintoma ao percurso; um "não" baixa as causas ligadas a ele (`PESO_NAO`, ainda não calibrado); "não sei" não muda nada. O ganho de acerto ainda não foi medido.
 3. **Síntese:** o LLM escreve o diagnóstico usando apenas esse subgrafo, citando os IDs das causas.
 
 ## Dados

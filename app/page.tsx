@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Causa, Evento } from "@/lib/graphrag";
+import type { Pergunta, Resposta, Respostas } from "@/lib/perguntas";
 import { COMPONENTES, Pc, calor } from "./pc";
 import { CUSTO, DIFIC, Card, CausaChip, Chip, Codigo, pct, seg, type PassoChat, type Resultado } from "./ui";
 import { Arquitetura, Chat, Grafo, Solucoes } from "./abas";
@@ -98,10 +99,42 @@ function Microfone({ texto, setTexto, desabilitado }: { texto: string; setTexto:
   );
 }
 
+// Relato vago: até 3 perguntas de sim ou não, escolhidas pelo grafo, antes do diagnóstico.
+const OPCOES: [Resposta, string][] = [["sim", "Sim"], ["nao", "Não"], ["nao_sei", "Não sei"]];
+function Perguntas({ perguntas, responder }: { perguntas: Pergunta[]; responder: (r: Respostas) => void }) {
+  const [respostas, setRespostas] = useState<Respostas>({});
+  const titulo = useRef<HTMLHeadingElement>(null);
+  useEffect(() => titulo.current?.focus(), []);
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); responder(respostas); }}
+      className="mt-6 w-full max-w-3xl rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <h2 ref={titulo} tabIndex={-1} className="font-semibold outline-none">{perguntas.length > 1 ? `${perguntas.length} perguntas rápidas` : "Uma pergunta rápida"}</h2>
+      <p className="mt-1 text-sm text-stone-600">Seu relato pode ter várias causas. Responder ajuda a separar as mais prováveis.</p>
+      {perguntas.map((p) => (
+        <fieldset key={p.id} className="mt-4">
+          <legend className="font-medium">{p.texto}</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {OPCOES.map(([valor, rotulo]) => (
+              <label key={valor} className="cursor-pointer rounded-full border border-stone-300 px-4 py-1.5 text-sm hover:border-stone-500 has-checked:border-stone-900 has-checked:bg-stone-900 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-amber-500">
+                <input type="radio" name={p.id} className="sr-only" checked={respostas[p.id] === valor} onChange={() => setRespostas((r) => ({ ...r, [p.id]: valor }))} />
+                {rotulo}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <button disabled={perguntas.some((p) => !respostas[p.id])} className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white disabled:bg-stone-300">Ver diagnóstico</button>
+        <button type="button" onClick={() => responder({})} className="text-sm text-stone-600 underline hover:text-stone-900">Pular perguntas</button>
+      </div>
+    </form>
+  );
+}
+
 // Mesma base antes e durante o processamento: o input fica parado e o thinking aparece embaixo dele.
-function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio }: {
-  pergunta: string; setPergunta: (s: string) => void; enviar: (t?: string) => void; erro: string;
-  carregando: boolean; fases: Record<number, Evento>; inicio: number;
+function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio, perguntas }: {
+  pergunta: string; setPergunta: (s: string) => void; enviar: (t?: string, r?: Respostas) => void; erro: string;
+  carregando: boolean; fases: Record<number, Evento>; inicio: number; perguntas: Pergunta[];
 }) {
   return (
     <div className="flex min-h-screen flex-col items-center px-4 pb-16 pt-[14vh]">
@@ -129,7 +162,7 @@ function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio
           </svg>
         </button>
       </form>
-      {carregando ? <Pensando fases={fases} inicio={inicio} /> : (
+      {carregando ? <Pensando fases={fases} inicio={inicio} /> : perguntas.length ? <Perguntas perguntas={perguntas} responder={(r) => enviar(pergunta, r)} /> : (
       <div className="mt-4 grid w-full max-w-3xl gap-2 sm:grid-cols-2">
         {EXEMPLOS.map((ex) => (
           <button type="button" key={ex} onClick={() => enviar(ex)} title={ex}
@@ -225,6 +258,7 @@ function CausaCard({ c, i, explicacao }: { c: Causa; i: number; explicacao?: str
           {explicacao && <p className="text-stone-700">{explicacao}</p>}
           <ul className="mt-2 rounded-lg bg-stone-50 p-2 font-mono text-xs text-stone-600">
             {c.evidencias.map((e) => <li key={e.sintoma}>({e.sintoma}) -[INDICA {e.prob}]→ ({c.id})</li>)}
+            {c.contra?.map((e) => <li key={e.sintoma}>Você respondeu não: {e.sintoma} (baixa o score)</li>)}
           </ul>
         </div>
         <div>
@@ -374,7 +408,7 @@ function Consulta({ res, fases }: { res: Resultado; fases: Record<number, Evento
             {res.causas.map((c) => (
               <li key={c.id}>
                 {c.evidencias.map((e) => <div key={e.sintoma}>({e.sintoma}) -[INDICA {e.prob}]→ ({c.id})</div>)}
-                <div className="text-stone-500">score = 1 − {c.evidencias.map((e) => `(1 − ${e.prob})`).join(" × ")} = <b>{c.score.toFixed(2)}</b></div>
+                <div className="text-stone-500">score = {c.contra ? "[" : ""}1 − {c.evidencias.map((e) => `(1 − ${e.prob})`).join(" × ")}{c.contra ? "]" : ""}{c.contra?.map((e) => ` × ${e.fator.toFixed(2)}`).join("")} = <b>{c.score.toFixed(2)}</b></div>
               </li>
             ))}
           </ul>
@@ -424,6 +458,7 @@ function Testes({ res }: { res: Resultado }) {
 export default function Home() {
   const [pergunta, setPergunta] = useState("");
   const [res, setRes] = useState<Resultado | null>(null);
+  const [perguntas, setPerguntas] = useState<Pergunta[]>([]); // não vazio: relato vago, esperando respostas
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [fases, setFases] = useState<Record<number, Evento>>({});
@@ -431,18 +466,19 @@ export default function Home() {
   const [aba, setAba] = useState<Aba>("Overview");
   const [fluxoChat, setFluxoChat] = useState<PassoChat[][]>([]); // um grupo de passos por pergunta feita no chat
 
-  async function enviar(texto = pergunta) {
+  async function enviar(texto = pergunta, respostas?: Respostas) {
     if (!texto.trim()) return;
     setPergunta(texto);
     setCarregando(true);
     setErro("");
     setRes(null);
+    setPerguntas([]);
     setFases({});
     setFluxoChat([]);
     setAba("Overview");
     setInicio(Date.now());
     try {
-      const r = await fetch("/api/diagnose", { method: "POST", body: JSON.stringify({ pergunta: texto }) });
+      const r = await fetch("/api/diagnose", { method: "POST", body: JSON.stringify({ pergunta: texto, respostas }) });
       if (!r.ok || !r.body) return setErro((await r.json()).erro);
       // Lê o NDJSON linha a linha: eventos de fase chegam ao vivo, o resultado no fim.
       const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -460,6 +496,7 @@ export default function Home() {
           const ev = JSON.parse(l);
           if (ev.tipo === "fase") setFases((f) => ({ ...f, [ev.fase]: ev }));
           else if (ev.tipo === "resultado") setRes({ ...ev, stream });
+          else if (ev.tipo === "perguntas") setPerguntas(ev.perguntas);
           else if (ev.tipo === "erro") setErro(ev.erro);
         }
       }
@@ -471,7 +508,7 @@ export default function Home() {
   }
 
   if (carregando || !res)
-    return <main><Inicio pergunta={pergunta} setPergunta={setPergunta} enviar={enviar} erro={erro} carregando={carregando} fases={fases} inicio={inicio} /></main>;
+    return <main><Inicio perguntas={perguntas} pergunta={pergunta} setPergunta={(s) => { setPergunta(s); setPerguntas([]); }} enviar={enviar} erro={erro} carregando={carregando} fases={fases} inicio={inicio} /></main>;
 
   const alertas = res.causas.filter((c) => c.alerta);
   return (

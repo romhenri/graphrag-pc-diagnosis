@@ -2,11 +2,13 @@
 // (2) Cypher percorre o grafo e ranqueia causas, (3) LLM sintetiza só a partir do subgrafo.
 import neo4j from "neo4j-driver";
 import { run } from "./db";
+import { CYPHER_NAO, comRespostas, perguntar, rebaixar, type Contra, type Respostas } from "./perguntas";
 
 type Sintoma = { id: string; nome: string; descricao: string };
 export type Causa = {
   id: string; nome: string; componente: string; componenteId: string; alerta: string; score: number;
   evidencias: { sintoma: string; prob: number }[];
+  contra?: { sintoma: string; fator: number }[]; // sintomas negados pelo usuário; cada fator (< 1) multiplica o score
   testes: { nome: string; como: string }[];
   solucoes: { nome: string; custo: number; dificuldade: number }[];
   fonte: { titulo: string; url: string };
@@ -145,6 +147,16 @@ export async function sintetizar(
   };
 }
 
+// Ranking final: etapa 2 com os sintomas do relato mais os "sim", rebaixado pelos "não". A resposta do usuário vale mais que o mapeamento.
+export async function ranquear(ids: string[], respostas: Respostas = {}, limite = 5): Promise<Causa[]> {
+  const com = (v: string) => Object.keys(respostas).filter((id) => respostas[id] === v);
+  const negados = com("nao");
+  const entrada = [...new Set([...ids, ...com("sim")])].filter((id) => !negados.includes(id));
+  if (!entrada.length) return [];
+  const causas = await buscarCausas(entrada, PARAMETROS.limitePercurso);
+  return rebaixar(causas, negados.length ? await run<Contra>(CYPHER_NAO, { negados }) : []).slice(0, limite);
+}
+
 // Participação de cada componente na suspeita: noisy-OR dos scores das suas causas, dividido pela soma de todos.
 // Arredonda pelos maiores restos em pontos percentuais inteiros, então o que a tela mostra soma exatamente 100%.
 export function porComponente(causas: Pick<Causa, "componenteId" | "score">[]): Record<string, number> {
@@ -176,13 +188,17 @@ const OPENROUTER = "POST https://openrouter.ai/api/v1/chat/completions\nAuthoriz
 const json = (o: unknown) => JSON.stringify(o, null, 2);
 const fmtMsgs = (m: Mensagens) => m.map((x) => `[${x.role}]\n${x.content}`).join("\n\n");
 
-export async function diagnosticar(pergunta: string, emit: (e: Evento) => void = () => {}) {
+// Sem `respostas`, um relato vago devolve { perguntas } antes da síntese. Com `respostas` (mesmo vazio), vai até o fim.
+// ponytail: a segunda chamada mapeia o relato de novo (uma chamada curta ao LLM); guardar o estado evitaria isso.
+export async function diagnosticar(pergunta: string, emit: (e: Evento) => void = () => {}, respostas?: Respostas) {
+  const com = (v: string) => Object.entries(respostas ?? {}).filter(([, r]) => r === v).map(([id]) => id);
+  const confirmados = com("sim"), negados = com("nao");
   const fluxo: Troca[] = [];
   const t0 = Date.now();
   // t = ms desde o início da consulta em que a mensagem partiu.
   const troca = (de: string, para: string, rotulo: string, conteudo: string, t = Date.now() - t0) =>
     fluxo.push({ n: fluxo.length + 1, de, para, rotulo, conteudo, t });
-  troca("navegador", "api", "POST /api/diagnose", JSON.stringify({ pergunta }, null, 2));
+  troca("navegador", "api", "POST /api/diagnose", JSON.stringify({ pergunta, respostas }, null, 2));
   troca("api", "pipeline", "diagnosticar(pergunta)", `diagnosticar(${JSON.stringify(pergunta)}, emit)`);
   troca("pipeline", "memgraph", "Lê o catálogo de sintomas", "MATCH (s:Sintoma) RETURN s.id AS id, s.nome AS nome, s.descricao AS descricao ORDER BY id");
   async function fase<T>(
@@ -200,16 +216,21 @@ export async function diagnosticar(pergunta: string, emit: (e: Evento) => void =
   const sintomas = await fase(1, "Mapear relato para sintomas",
     `LLM ${MODELO} recebe o relato (${pergunta.length} caracteres) e o catálogo de sintomas lido do Memgraph`,
     `POST https://openrouter.ai/api/v1/chat/completions\n{\n  "model": "${MODELO}",\n  "response_format": { "type": "json_object" },\n  "messages": [\n    { "role": "system", "content": "Mapeie o relato para IDs do catálogo… MATCH (s:Sintoma) RETURN s.id, s.nome" },\n    { "role": "user", "content": ${JSON.stringify(pergunta)} }\n  ]\n}`,
-    () => mapearSintomas(pergunta, (d) => {
-      bruto = d.bruto;
-      const agora = Date.now() - t0;
-      troca("memgraph", "pipeline", `Catálogo: ${d.catalogo.length} linhas`, json(d.catalogo), agora - d.http.ms);
-      troca("pipeline", "llm", `Prompt de mapeamento (${MODELO})`,
-        `// mensagens (legível)\n${fmtMsgs(d.mensagens)}\n\n// requisição HTTP exata\n${OPENROUTER}${json(d.http.requisicao)}`, agora - d.http.ms);
-      troca("llm", "pipeline", `Resposta HTTP do LLM (${d.http.ms} ms)`, `// conteúdo da mensagem\n${d.bruto}\n\n// resposta HTTP completa\n${json(d.http.resposta)}`, agora);
-      extra = ` · catálogo com ${d.catalogo.length} sintomas · LLM propôs ${d.propostos} ID(s)` +
-        (d.descartados ? `, ${d.descartados} descartado(s) por não existir` : "");
-    }),
+    async () => {
+      const mapeados = (await mapearSintomas(pergunta, (d) => {
+        bruto = d.bruto;
+        const agora = Date.now() - t0;
+        troca("memgraph", "pipeline", `Catálogo: ${d.catalogo.length} linhas`, json(d.catalogo), agora - d.http.ms);
+        troca("pipeline", "llm", `Prompt de mapeamento (${MODELO})`,
+          `// mensagens (legível)\n${fmtMsgs(d.mensagens)}\n\n// requisição HTTP exata\n${OPENROUTER}${json(d.http.requisicao)}`, agora - d.http.ms);
+        troca("llm", "pipeline", `Resposta HTTP do LLM (${d.http.ms} ms)`, `// conteúdo da mensagem\n${d.bruto}\n\n// resposta HTTP completa\n${json(d.http.resposta)}`, agora);
+        extra = ` · catálogo com ${d.catalogo.length} sintomas · LLM propôs ${d.propostos} ID(s)` +
+          (d.descartados ? `, ${d.descartados} descartado(s) por não existir` : "");
+        if (confirmados.length) extra += ` · ${confirmados.join(", ")} confirmado(s) nas perguntas`;
+      })).filter((s) => !negados.includes(s.id));
+      const novos = confirmados.filter((id) => !mapeados.some((s) => s.id === id));
+      return novos.length ? [...mapeados, ...await run<Sintoma>("MATCH (s:Sintoma) WHERE s.id IN $novos RETURN s.id AS id, s.nome AS nome, s.descricao AS descricao ORDER BY id", { novos })] : mapeados;
+    },
     (r) => (r.length ? r.map((s) => `${s.id} ${s.nome}`).join(", ") : "nenhum sintoma reconhecido") + extra,
     () => `// resposta do LLM\n${bruto}`,
     (r) => r.map((s) => s.nome));
@@ -217,13 +238,14 @@ export async function diagnosticar(pergunta: string, emit: (e: Evento) => void =
   const ids = sintomas.map((s) => s.id);
   const todas = await fase(2, "Percorrer o grafo",
     ids.length
-      ? `Cypher no Memgraph a partir de [${ids.join(", ")}]: segue INDICA, combina os pesos com noisy-OR 1 − Π(1 − p) e traz testes, soluções, componente e fonte`
+      ? `Cypher no Memgraph a partir de [${ids.join(", ")}]: segue INDICA, combina os pesos com noisy-OR 1 − Π(1 − p) e traz testes, soluções, componente e fonte${negados.length ? `. Depois baixa as causas ligadas aos sintomas negados [${negados.join(", ")}]` : ""}`
       : "Sem sintomas: nada a percorrer",
     `// $ids = ${JSON.stringify(ids)}\n${CYPHER.split("\n").map((l) => l.trim()).join("\n")}`,
     async () => {
       if (!ids.length) return [];
       troca("pipeline", "memgraph", "Cypher: percurso + noisy-OR", `// $ids = ${JSON.stringify(ids)}\n${CYPHER.split("\n").map((l) => l.trim()).join("\n")}`);
-      const r = await buscarCausas(ids, PARAMETROS.limitePercurso);
+      if (negados.length) troca("pipeline", "memgraph", `Cypher: causas a baixar pelos "não"`, `// $negados = ${JSON.stringify(negados)}\n${CYPHER_NAO}`);
+      const r = await ranquear(ids, respostas, PARAMETROS.limitePercurso);
       troca("memgraph", "pipeline", `Subgrafo: ${r.length} linha(s)`, json(r));
       return r;
     },
@@ -234,13 +256,18 @@ export async function diagnosticar(pergunta: string, emit: (e: Evento) => void =
     (r) => [...new Set(r.slice(0, 5).map((c) => c.componente))]);
   const causas = todas.slice(0, PARAMETROS.topCausas);
 
+  if (!respostas) {
+    const perguntas = await perguntar(ids, todas);
+    if (perguntas.length) return { perguntas };
+  }
+
   const nTestes = causas.reduce((a, c) => a + c.testes.length, 0);
   const nSol = causas.reduce((a, c) => a + c.solucoes.length, 0);
   const contexto = JSON.stringify(causas.map(({ id, nome, score, testes, solucoes }) => ({ id, nome, score: +score.toFixed(2), testes: testes.map((t) => t.nome), solucoes: solucoes.map((s) => s.nome) })), null, 2);
   const sintese = await fase(3, "Sintetizar diagnóstico",
     `LLM ${MODELO} recebe só o subgrafo: ${causas.length} causa(s), ${nTestes} teste(s), ${nSol} solução(ões) (${JSON.stringify(causas).length} caracteres de contexto)`,
     `// contexto enviado ao LLM (subgrafo)\n${corta(contexto)}`,
-    () => sintetizar(pergunta, sintomas, causas, (d) => {
+    () => sintetizar(comRespostas(pergunta, respostas ?? {}), sintomas, causas, (d) => {
       const agora = Date.now() - t0;
       troca("pipeline", "llm", `Prompt de síntese + subgrafo (${MODELO})`,
         `// mensagens (legível)\n${fmtMsgs(d.mensagens)}\n\n// requisição HTTP exata\n${OPENROUTER}${json(d.http.requisicao)}`, agora - d.http.ms);
@@ -258,5 +285,5 @@ export async function diagnosticar(pergunta: string, emit: (e: Evento) => void =
   // Conteúdo destes dois passos é o próprio resultado e o stream: o navegador preenche com o que recebeu de fato.
   troca("pipeline", "api", "Resultado (objeto completo)", "");
   troca("api", "navegador", "Stream NDJSON (linhas recebidas)", "");
-  return { sintomas, causas, componentes: porComponente(todas), sintese, grafo, cypher: CYPHER, fluxo, modelo: MODELO, modeloChat: modeloChat() };
+  return { sintomas, respostas: respostas ?? {}, causas, componentes: porComponente(todas), sintese, grafo, cypher: CYPHER, fluxo, modelo: MODELO, modeloChat: modeloChat() };
 }

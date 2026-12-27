@@ -328,7 +328,7 @@ export function Chat({ res, pergunta, onFluxo }: { res: Resultado; pergunta: str
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // A saudação inicial é local; o servidor só recebe a conversa a partir da 1ª pergunta.
-        body: JSON.stringify({ pergunta, sintomas: res.sintomas.map((s) => s.id), mensagens: nova.slice(1).slice(-30) }),
+        body: JSON.stringify({ pergunta, sintomas: res.sintomas.map((s) => s.id), respostas: res.respostas, mensagens: nova.slice(1).slice(-30) }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.erro);
