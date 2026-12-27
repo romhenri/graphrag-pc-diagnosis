@@ -1,19 +1,31 @@
-relato;causa_esperada
-Aperto o botão e não acontece absolutamente nada, nem luz acende, e senti cheiro de queimado;C01
-O PC liga, faz uns bipes e não dá imagem nenhuma, mexi nele ontem pra limpar;C06
-Notebook fica pelando e desliga sozinho depois de uns minutos, a ventoinha está fazendo barulho;C12
-Toda vez que ligo o computador a data e a hora voltam para 2009;C08
-O touchpad do meu notebook está levantando e a bateria não segura carga;C05
-A bateria do notebook dura uns 20 minutos só, ele tem 5 anos;C04
-O HD está fazendo uns cliques estranhos e uns arquivos sumiram;C17
-Depois de instalar um driver novo começou a dar tela azul;C25
-Tela azul toda hora desde que ativei o XMP da memória;C29
-Aparece no bootable device quando ligo, mas o HD aparece na BIOS? não sei, mexi nos cabos;C30
-Depois da atualização do Windows fica em loop de reparo automático;C22
-Notebook liga mas a tela fica preta, com a lanterna dá pra ver a imagem bem fraquinha;C16
-Imagem cheia de listras e quadradinhos coloridos, principalmente em jogos;C13
-Navegador abrindo propaganda sozinho e apareceram programas que eu não instalei;C23
-O Wi-Fi sumiu, nem aparece mais o ícone de redes;C26
-Computador muito lento para tudo, demora 5 minutos pra ligar, disco em 100%;C19
-Comprei uma placa de vídeo nova e agora o PC desliga quando abro jogo;C28
-Resolução da tela ficou baixinha e não consigo mudar;C14
+relato;causa_esperada;id_ords;tipo_defeito;texto_original
+O notebook está esquentando e o leitor de DVD não funciona;C12;restart_9107;Performance;Heating up and DVD player not working - disassembled, cleaned fan, no longer overheating - DVD will need replacing
+O notebook está com desempenho lento;C21;restart_6127;Performance;Slow performance. System reset required. Owner may undertake in own time
+O notebook está lento;C19;restart_14971;Performance;Slow device + wanted to transfer photos: suggested to switch to an SSD
+O notebook está muito lento;FORA;restart_3862;Performance;Very slow, needs 140 updates, started updating
+O notebook está lento! Os programas demoram para abrir e com várias abas ou dois programas fica devagar;C24;restart_15767;Performance;Slow! New application launch slow, multi tabs slow. 2 apps slow. Uninstalled expired McAfee, Candy Crush games, Spotify.
+O notebook não inicia direito;C04;rcint_10319;Power/battery;start niet goed op - accuprobleem
+O notebook não inicia;C03;restart_7703;Power/battery;Does not start. Power supply voltage low.
+O touchpad do notebook não funciona;C05;restart_10651;Power/battery;Trackpad not working. Found the battery swollen and pressing on trackpad sensor. Repairable by batter replacement. User considering doing this but usig USB mouse pro tem.
+O notebook não dá boot;C03;restart_6504;Power/battery;won't boot. External power supply problem
+O painel de toque do notebook não funcionava;FORA;anstiftung_3648;Configuration;Touchpanel funktionierte nicht.Treiber aktualisiert.
+Não consigo acessar o HD externo;FORA;anstiftung_1123;Configuration;Kein Zugriff auf die externe Festplatte. Die Besucherin nutzte nur eine falsche angelegte Verknüpfung, um auf die Platte zuzugreifen. Eine kurze Beratung half ihr weiter und sie war begeistert
+O notebook demora muito para iniciar e fica extremamente lento ao navegar na internet ou reproduzir vídeos;C32;anstiftung_4065;Configuration;Die Dame, die mit ihrem Hewlett Packard „G62“ Notebook zuletzt im April im Vereinshaus zu Gast war, kam heute wegen Performanceproblemen mit dem Gerät wieder. Das Teil bootete auffällig lange und lief beim Browsen im Internet oder bei Medienwiedergaben nur äußerst langsam. Wie sich herausstellte, arbeiteten auf dem System zwei Antivirenprogramme parallel und bremsten dieses so enorm aus. Da nur eines davon benötigt wird, deinstallierten wir die andere Software. Weiterhin war der Rechner ständig mit Betriebssystemupdates, Aktualisierungen der Antivirensoftware und anderen Hintergrundprozessen beschäftigt. Über msconfig deaktivierten wir einige nicht benötigte Systemdienste und entfernten mit CCleaner den ungenutzten Chrome Browser. Die Besucherin schließt nun daheim die noch offenen Systemupdates ab und führt bis zum nächsten Termin auch eine Festplatten-Defragmentierung durch.
+O notebook novo está incrivelmente lento;C32;anstiftung_1796;Configuration;Der neue Laptop „ACER Aspire 5“ war unwahrscheinlich langsam. Die Ursache fand sich schnell – es liefen zwei Antivirenprogramme parallel. Da wir die Leistung und Ausstattung des Laptops nicht so toll fanden und für das Gerät noch die Möglichkeit der Rückgabe bestand, rieten wir der Besucherin dazu.
+A tela do notebook está com manchas;C37;restart_10209;Integrated screen;Stain gate on display, oleophobic coating damaged
+A tela do notebook está rachada;C37;restart_6143;Integrated screen;Cracked screen, contacted microsoft and it is impossible to repair screen (no parts, all glue). Vendor recommended replacement
+O notebook não liga, a tela fica escura;C16;anstiftung_3055;Integrated screen;lässt sich nicht einschalten, Display bleibt dunkel.Nach der Demontage wurden alle Steckverbinder überprüft. Dabei wurde ein Stecker am Display gefunden, der sich gelockert hatte. Er wurde neu fixiert und per Klebeband zusätzlich gesichert.
+O HD do notebook está cheio;C18;restart_2331;Internal storage;hd full, helped her install software to find where problem is and delete data
+O notebook está lento;C31;restart_1132;Internal storage;Slow. Advice given, needs more RAM.
+O notebook fica travando depois da atualização do Windows 10;C22;restart_15260;Operating system;Keeps crashing after Win10 update
+O login automático do notebook sumiu depois da última atualização do Windows 10;C22;anstiftung_2921;Operating system;Automatische Anmeldung am System ist mit dem letzten Windows-10-Update verloren gegangen.Sollte wieder eingestellt werden.Einstellung für Anmeldung zurückgesetzt und neu eingestellt.
+O notebook caiu e o botão de ligar quebrou;C39;restart_13950;Boot;Dropped - On-off switch broken - Work around using bbot to bios
+O notebook não liga direito, mas dá sinal de vida;C13;restart_11104;Boot;Won't turn on, but life. Grafic card?
+O notebook está com problema na entrada de energia;C33;restart_13965;Ports/slots/connectors;Problem in power supply socket - Bought port go
+O conector de energia do notebook quebrou e soltou;C33;restart_16233;Ports/slots/connectors;DC Power Connector broke off. A standard power connector got replaced for 30:- (3€)
+O notebook desliga sozinho;C12;restart_4433;Overheating;Shuts itself down - clean fan
+Caiu refrigerante de cola no teclado do notebook;C38;rcint_3916;Integrated keyboard;cola over toetsenbord
+A porta USB do notebook não funciona;C10;anstiftung_3637;System board;Die USB-Buchse funktioniert nicht. Keine sichtbaren Fehler, 5V Spannung vorhanden.Wahrscheinlich ist der Controller defekt
+A dobradiça do notebook quebrou;C46;anstiftung_3183;Case/chassis;Schanier gebrochen
+O notebook ficou muito danificado depois de uma queda;C39;restart_2253;Internal damage;Severely damaged after a drop
+O notebook está rodando devagar;C23;restart_2699;Virus/malware;Running slow - virus

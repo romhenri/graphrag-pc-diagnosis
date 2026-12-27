@@ -16,7 +16,7 @@ export type Causa = {
 
 export const MODELO = process.env.OPENROUTER_MODEL ?? "deepseek/deepseek-v4.1-flash-1214";
 // Modelo usado até 15/12/2026. Trocado pelo DeepSeek porque o eval de modelos (npm run eval:modelos) deu o mesmo
-// acerto (16/18 top-1, 18/18 top-3) e nenhum item fora do grafo, custando 67% menos.
+// acerto e nenhum item fora do grafo, custando menos. Resultado atual em data/evals/modelos.json.
 export const MODELO_ANTERIOR = "anthropic/claude-haiku-5.5";
 
 // O chat pode usar outro modelo (papel diferente: conversa, não extração/síntese). Sem a variável, usa o mesmo do pipeline.

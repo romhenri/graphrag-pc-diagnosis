@@ -1,76 +1,78 @@
 {
- "quando": "2026-12-15T03:54:22.886Z",
- "casos": 18,
+ "quando": "2026-12-27T22:13:45.814Z",
+ "casos": 30,
  "modelos": [
   {
    "modelo": "anthropic/claude-haiku-5.5",
    "atual": false,
-   "top1": 16,
+   "anterior": true,
+   "top1": 12,
    "top3": 18,
    "errosMapeamento": 0,
    "errosSintese": 0,
    "erros": [],
-   "itens": 107,
+   "itens": 182,
    "inventados": 0,
-   "latenciaP50Ms": 6347,
-   "custo": 0.014400300000000001,
-   "anterior": true
+   "latenciaP50Ms": 5524,
+   "custo": 0.025626200000000012
   },
   {
    "modelo": "openai/gpt-6-luna",
    "atual": false,
-   "top1": 16,
-   "top3": 18,
+   "anterior": false,
+   "top1": 12,
+   "top3": 17,
    "errosMapeamento": 0,
    "errosSintese": 0,
    "erros": [],
-   "itens": 92,
+   "itens": 186,
    "inventados": 0,
-   "latenciaP50Ms": 5002,
-   "custo": 0.006058794999999999,
-   "anterior": false
+   "latenciaP50Ms": 4630,
+   "custo": 0.009940410000000002
   },
   {
    "modelo": "google/gemini-3.8-flash",
    "atual": false,
-   "top1": 16,
+   "anterior": false,
+   "top1": 12,
    "top3": 18,
    "errosMapeamento": 0,
    "errosSintese": 0,
    "erros": [],
-   "itens": 106,
+   "itens": 193,
    "inventados": 0,
-   "latenciaP50Ms": 11740,
-   "custo": 0.12036225,
-   "anterior": false
+   "latenciaP50Ms": 14351,
+   "custo": 0.20766224999999996
   },
   {
    "modelo": "nvidia/nemotron-3.5-super-vl",
    "atual": false,
-   "top1": 16,
+   "anterior": false,
+   "top1": 13,
    "top3": 18,
    "errosMapeamento": 0,
-   "errosSintese": 0,
-   "erros": [],
-   "itens": 98,
+   "errosSintese": 1,
+   "erros": [
+    "síntese: SyntaxError: Unterminated string in JSON at position 1112 (line 1 column 1113)"
+   ],
+   "itens": 164,
    "inventados": 0,
-   "latenciaP50Ms": 5825,
-   "custo": 0.020447660000000003,
-   "anterior": false
+   "latenciaP50Ms": 4270,
+   "custo": 0.03799172
   },
   {
    "modelo": "deepseek/deepseek-v4.1-flash-1214",
    "atual": true,
-   "top1": 16,
-   "top3": 18,
+   "anterior": false,
+   "top1": 12,
+   "top3": 17,
    "errosMapeamento": 0,
    "errosSintese": 0,
    "erros": [],
-   "itens": 107,
+   "itens": 193,
    "inventados": 0,
-   "latenciaP50Ms": 5569,
-   "custo": 0.004702278039999999,
-   "anterior": false
+   "latenciaP50Ms": 4948,
+   "custo": 0.01326343798
   }
  ]
 }

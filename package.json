@@ -14,6 +14,7 @@
     "eval:modelos": "tsx --env-file=.env scripts/eval-modelos.ts",
     "add": "tsx scripts/add.ts",
     "test:add": "tsx scripts/add.test.ts",
+    "test:vazamento": "tsx scripts/vazamento.test.ts",
     "test:perguntas": "tsx scripts/perguntas.test.ts",
     "test:componentes": "tsx scripts/componentes.test.ts"
   },

@@ -1,0 +1,292 @@
+{
+ "quando": "2026-12-27T21:41:08.597Z",
+ "modelo": "deepseek/deepseek-v4.1-flash-1214",
+ "cobertos": 16,
+ "top1": 3,
+ "top3": 7,
+ "casos": [
+  {
+   "relato": "O notebook está esquentando e o leitor de DVD não funciona",
+   "esperada": "C12",
+   "causas": [
+    "C12",
+    "C11"
+   ],
+   "sintomas": [
+    "S09"
+   ]
+  },
+  {
+   "relato": "O notebook está com desempenho lento",
+   "esperada": "C21",
+   "causas": [
+    "C19",
+    "C24",
+    "C18"
+   ],
+   "sintomas": [
+    "S07"
+   ]
+  },
+  {
+   "relato": "O notebook está lento",
+   "esperada": "C19",
+   "causas": [
+    "C19",
+    "C24",
+    "C18"
+   ],
+   "sintomas": [
+    "S07"
+   ]
+  },
+  {
+   "relato": "O notebook está muito lento",
+   "esperada": "FORA",
+   "causas": [
+    "C19",
+    "C24",
+    "C18"
+   ],
+   "sintomas": [
+    "S07"
+   ]
+  },
+  {
+   "relato": "O notebook está lento! Os programas demoram para abrir e com várias abas ou dois programas fica devagar",
+   "esperada": "C24",
+   "causas": [
+    "C19",
+    "C24",
+    "C18"
+   ],
+   "sintomas": [
+    "S07"
+   ]
+  },
+  {
+   "relato": "O notebook não inicia direito",
+   "esperada": "C04",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O notebook não inicia",
+   "esperada": "C03",
+   "causas": [
+    "C01",
+    "C02",
+    "C03"
+   ],
+   "sintomas": [
+    "S01"
+   ]
+  },
+  {
+   "relato": "O touchpad do notebook não funciona",
+   "esperada": "C05",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O notebook não dá boot",
+   "esperada": "C03",
+   "causas": [
+    "C09",
+    "C30",
+    "C17"
+   ],
+   "sintomas": [
+    "S12"
+   ]
+  },
+  {
+   "relato": "O painel de toque do notebook não funcionava",
+   "esperada": "FORA",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "Não consigo acessar o HD externo",
+   "esperada": "FORA",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O notebook demora muito para iniciar e fica extremamente lento ao navegar na internet ou reproduzir vídeos",
+   "esperada": "C32",
+   "causas": [
+    "C24",
+    "C19",
+    "C17"
+   ],
+   "sintomas": [
+    "S07",
+    "S08"
+   ]
+  },
+  {
+   "relato": "O notebook novo está incrivelmente lento",
+   "esperada": "C32",
+   "causas": [
+    "C19",
+    "C24",
+    "C18"
+   ],
+   "sintomas": [
+    "S07"
+   ]
+  },
+  {
+   "relato": "A tela do notebook está com manchas",
+   "esperada": "C37",
+   "causas": [
+    "C13",
+    "C14",
+    "C11"
+   ],
+   "sintomas": [
+    "S14"
+   ]
+  },
+  {
+   "relato": "A tela do notebook está rachada",
+   "esperada": "C37",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O notebook não liga, a tela fica escura",
+   "esperada": "C16",
+   "causas": [
+    "C01",
+    "C02",
+    "C03"
+   ],
+   "sintomas": [
+    "S01"
+   ]
+  },
+  {
+   "relato": "O HD do notebook está cheio",
+   "esperada": "C18",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O notebook está lento",
+   "esperada": "C31",
+   "causas": [
+    "C19",
+    "C24",
+    "C18"
+   ],
+   "sintomas": [
+    "S07"
+   ]
+  },
+  {
+   "relato": "O notebook fica travando depois da atualização do Windows 10",
+   "esperada": "C22",
+   "causas": [
+    "C25",
+    "C22",
+    "C07"
+   ],
+   "sintomas": [
+    "S26",
+    "S30"
+   ]
+  },
+  {
+   "relato": "O login automático do notebook sumiu depois da última atualização do Windows 10",
+   "esperada": "C22",
+   "causas": [
+    "C25",
+    "C22",
+    "C14"
+   ],
+   "sintomas": [
+    "S26"
+   ]
+  },
+  {
+   "relato": "O notebook caiu e o botão de ligar quebrou",
+   "esperada": "C39",
+   "causas": [
+    "C01",
+    "C02",
+    "C03"
+   ],
+   "sintomas": [
+    "S01"
+   ]
+  },
+  {
+   "relato": "O notebook não liga direito, mas dá sinal de vida",
+   "esperada": "C13",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O notebook está com problema na entrada de energia",
+   "esperada": "C33",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O conector de energia do notebook quebrou e soltou",
+   "esperada": "C33",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O notebook desliga sozinho",
+   "esperada": "C12",
+   "causas": [
+    "C12",
+    "C11",
+    "C01"
+   ],
+   "sintomas": [
+    "S04"
+   ]
+  },
+  {
+   "relato": "Caiu refrigerante de cola no teclado do notebook",
+   "esperada": "C38",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "A porta USB do notebook não funciona",
+   "esperada": "C10",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "A dobradiça do notebook quebrou",
+   "esperada": "C46",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O notebook ficou muito danificado depois de uma queda",
+   "esperada": "C39",
+   "causas": [],
+   "sintomas": []
+  },
+  {
+   "relato": "O notebook está rodando devagar",
+   "esperada": "C23",
+   "causas": [
+    "C19",
+    "C24",
+    "C18"
+   ],
+   "sintomas": [
+    "S07"
+   ]
+  }
+ ]
+}

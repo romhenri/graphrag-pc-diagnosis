@@ -2,10 +2,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ranking from "@/data/evals/ranking.json";
+import original from "@/data/evals/ranking-original.json";
+import ampliado from "@/data/evals/ranking-ampliado.json";
 import modelos from "@/data/evals/modelos.json";
 import { Card, Chip } from "../ui";
 
-export const metadata: Metadata = { title: "Evals · Diagnóstico de PCs" };
+const NOME = "CompCat-30"; // 30 casos proporcionais aos tipos de defeito do CompCat
+
+export const metadata: Metadata = { title: `${NOME} · Evals · Diagnóstico de PCs` };
 
 const pctDe = (n: number, d: number) => (d ? `${Math.round((100 * n) / d)}%` : "–");
 const data = (iso: string) => new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
@@ -31,21 +35,50 @@ export default function Evals() {
     <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-10">
       <div>
         <Link href="/" className="text-sm text-stone-500 hover:text-stone-900">← Diagnóstico</Link>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Evals</h1>
+        <p className="mt-2 text-xs uppercase tracking-wider text-stone-500">Evals</p>
+        <h1 className="text-3xl font-semibold tracking-tight">{NOME}</h1>
         <p className="mt-1 text-stone-600">
-          {n} relatos de <code className="font-mono text-sm">data/casos_teste.csv</code>, cada um com a causa esperada.
+          {ranking.casos.length} relatos reais de <code className="font-mono text-sm">data/casos_teste.csv</code>, sorteados do{" "}
+          <a className="underline" href="https://openrepair.org/open-data/insights/laptops/">CompCat (Open Repair Alliance)</a> na proporção
+          de cada tipo de defeito. Nenhum foi usado para montar ou calibrar o grafo: veja <Link href="/data" className="underline">Dados</Link>.
         </p>
       </div>
+
+      <Card titulo="Evolução da identificação">
+        <p className="mb-4 text-sm text-stone-600">
+          Mesmos {ranking.casos.length} casos e modelo, medidos depois de congelar grafo e código, sem ajuste posterior. A versão calibrada também muda o prompt de mapeamento. O acerto é sobre todos os casos, inclusive os que o grafo não cobre.
+        </p>
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs uppercase tracking-wider text-stone-500">
+            <tr><th className="py-2 pr-4">Versão</th><th className="pr-4">Top-1</th><th className="pr-4">Top-3</th><th>Cobertura</th></tr>
+          </thead>
+          <tbody className="divide-y divide-stone-100">
+            {[{ nome: "Original", r: original }, { nome: "Ampliado", r: ampliado }, { nome: "Calibrado (atual)", r: ranking }].map(({ nome, r }) => (
+              <tr key={nome}>
+                <td className="py-2 pr-4 font-medium">{nome}</td>
+                {[r.top1, r.top3, r.cobertos].map((v, i) => (
+                  <td key={i} className="py-2 pr-4"><Barra n={v} d={r.casos.length} /><span className="text-xs text-stone-500">{v}/{r.casos.length}</span></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-4 text-sm text-stone-600">
+          A meta era 80% no top-3 e não foi atingida. Com {ranking.casos.length} casos, uma diferença de um ou dois acertos está dentro do acaso.
+          As perguntas de acompanhamento não entram aqui: o CompCat não traz as respostas dos usuários.
+        </p>
+      </Card>
 
       <Card titulo={`Escolha de modelo · ${data(modelos.quando)}`}>
         <p className="mb-4 text-sm text-stone-600">
           Pipeline completo (mapeamento, grafo e síntese) com cada modelo. <b>Fora do grafo</b> conta passos e explicações
           da síntese que citam testes ou causas que não estão no subgrafo. Latência p50 soma mapeamento e síntese.
+          Mesmos {n} casos e grafo atual, sem as perguntas de acompanhamento. Caso com erro no mapeamento conta como não acertado.
         </p>
         {anterior && atual && (
           <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
             Modelo do pipeline trocado de <code className="font-mono text-xs">{anterior.modelo}</code> para{" "}
-            <code className="font-mono text-xs">{atual.modelo}</code>: mesmo acerto ({atual.top1}/{n} top-1, {atual.top3}/{n} top-3),{" "}
+            <code className="font-mono text-xs">{atual.modelo}</code>: acerto {anterior.top1}/{n} → {atual.top1}/{n} top-1 e {anterior.top3}/{n} → {atual.top3}/{n} top-3,{" "}
             {atual.inventados} itens fora do grafo e custo {Math.round(100 * (1 - atual.custo / anterior.custo))}% menor.
           </p>
         )}
@@ -114,10 +147,10 @@ export default function Evals() {
               {ranking.casos.map((c) => {
                 const pos = c.causas.indexOf(c.esperada);
                 return (
-                  <tr key={c.relato} className="align-top">
+                  <tr key={c.relato + c.esperada} className="align-top">
                     <td className="py-2 pr-4">{c.relato}</td>
                     <td className="pr-4">
-                      <Chip className={pos === 0 ? "bg-emerald-100 text-emerald-800" : pos > 0 ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}>
+                      <Chip className={c.esperada === "FORA" ? "bg-stone-200 text-stone-700" : pos === 0 ? "bg-emerald-100 text-emerald-800" : pos > 0 ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"}>
                         {c.esperada}
                       </Chip>
                     </td>

@@ -91,6 +91,7 @@ O favicon é só o corpo dele: <img src="app/icon.svg" width="32" alt="favicon">
 npm run calibrar              # recalcula os pesos INDICA com os casos de treino (depois, npm run load)
 npm run eval                  # avaliação top-1/top-3 nos casos de data/casos_teste.csv
 npm run eval:modelos          # compara modelos do OpenRouter nos mesmos casos
+npm run test:vazamento        # checa se dados do teste entraram no grafo
 npm run test:componentes      # checa se as porcentagens das peças somam 100%
 npm run eval:perguntas        # acerto sem e com as perguntas, nos casos de data/casos_reais.csv
 npm run test:perguntas        # checa a escolha das perguntas para relatos vagos
@@ -127,6 +128,17 @@ npm run lint
 ## Dados
 
 Curadoria própria a partir de documentação pública (Microsoft Learn/Support, smartmontools, Wikipedia e outras). Cada causa, teste e solução aponta para uma `Fonte` com URL (`data/fontes.csv`). Do CompCat vêm a causa C46 (dobradiça ou carcaça quebrada) e a calibração dos pesos, só com casos de treino.
+
+### Casos de teste
+
+`data/casos_teste.csv` tem 30 relatos derivados do [CompCat](https://github.com/openrepair/data/tree/master/quests/computers), da Open Repair Alliance ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)): registros reais de conserto de notebooks e desktops em eventos comunitários. Os arquivos derivados (`casos_teste.csv` e `casos_dev.csv`) seguem a mesma licença.
+
+- **Proporção:** as 30 vagas são divididas pela frequência de cada tipo de defeito (2.803 registros identificáveis). `Unknown`, `Multiple` e `Other` ficam de fora.
+- **Sorteio:** `scripts/amostra-compcat.py` embaralha com semente fixa. Entram os primeiros registros com sintoma e causa (ou conserto que aponta uma só causa).
+- **Relato:** só o sintoma, traduzido e adaptado; o diagnóstico do técnico fica em `texto_original` e define `causa_esperada`. A escolha do ID da causa é manual.
+- **Treino e teste:** `casos_dev.csv` (226 casos já lidos) calibra os pesos e não mede o acerto. `casos_teste.csv` foi sorteado depois de congelar grafo e código, só entre registros nunca lidos (`data/evals/registros_lidos.txt` lista os lidos). `npm run test:vazamento` e a página `/data` checam a separação.
+- **Resultado:** top-1 12/30 e top-3 17/30 (57%). A meta de 80% no top-3 não foi atingida.
+- **`FORA`:** a causa não existe no grafo. Conta como erro no acerto geral.
 
 ### Casos reais (perguntas de acompanhamento)
 
