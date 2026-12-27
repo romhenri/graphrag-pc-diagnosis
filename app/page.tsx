@@ -366,6 +366,41 @@ function Overview({ res, fases }: { res: Resultado; fases: Record<number, Evento
   );
 }
 
+// Coleta de casos reais para medir as perguntas (npm run eval:perguntas). Some fora do npm run dev, onde não dá para gravar.
+function Registrar({ res, pergunta }: { res: Resultado; pergunta: string }) {
+  const [causas, setCausas] = useState<{ id: string; nome: string }[]>([]);
+  const [causa, setCausa] = useState("");
+  const [estado, setEstado] = useState<"" | "salvando" | "salvo" | "erro">("");
+  useEffect(() => { fetch("/api/casos").then((r) => r.json()).then((j) => setCausas(j.causas)).catch(() => {}); }, []);
+  if (!causas.length) return null;
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    setEstado("salvando");
+    const r = await fetch("/api/casos", { method: "POST", body: JSON.stringify({ pergunta, respostas: res.respostas, causa }) }).catch(() => null);
+    setEstado(r?.ok ? "salvo" : "erro");
+  }
+  return (
+    <Card titulo="Já descobriu a causa?" className="mt-6">
+      {estado === "salvo" ? <p role="status">Caso registrado em data/casos_reais.csv. Obrigado!</p> : (
+        <form onSubmit={salvar}>
+          <label htmlFor="causa-real" className="text-sm text-stone-600">
+            Registre só se o conserto confirmou a causa. O relato e as respostas serão salvos neste computador: não registre dados pessoais.
+          </label>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <select id="causa-real" required value={causa} onChange={(e) => setCausa(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm">
+              <option value="" disabled>Escolha a causa confirmada</option>
+              {[...causas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+              <option value="FORA">Outra causa, fora da lista</option>
+            </select>
+            <button disabled={!causa || estado === "salvando"} className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white disabled:bg-stone-300">Registrar caso</button>
+          </div>
+          {estado === "erro" && <p role="alert" className="mt-2 text-sm text-red-700">Não foi possível registrar. Tente de novo.</p>}
+        </form>
+      )}
+    </Card>
+  );
+}
+
 function Consulta({ res, fases }: { res: Resultado; fases: Record<number, Evento> }) {
   return (
     <div className="flex flex-col gap-6">
@@ -548,7 +583,7 @@ export default function Home() {
       </div>
 
       <div role="tabpanel" className="mt-6">
-        {aba === "Overview" && <Overview res={res} fases={fases} />}
+        {aba === "Overview" && <><Overview res={res} fases={fases} /><Registrar res={res} pergunta={pergunta} /></>}
         {aba === "Consulta" && <Consulta res={res} fases={fases} />}
         {aba === "Testes" && <Testes res={res} />}
         {aba === "Grafo" && <Grafo res={res} />}

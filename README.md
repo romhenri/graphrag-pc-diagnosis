@@ -92,6 +92,7 @@ npm run calibrar              # recalcula os pesos INDICA com os casos de treino
 npm run eval                  # avaliação top-1/top-3 nos casos de data/casos_teste.csv
 npm run eval:modelos          # compara modelos do OpenRouter nos mesmos casos
 npm run test:componentes      # checa se as porcentagens das peças somam 100%
+npm run eval:perguntas        # acerto sem e com as perguntas, nos casos de data/casos_reais.csv
 npm run test:perguntas        # checa a escolha das perguntas para relatos vagos
 npm run lint
 ```
@@ -127,6 +128,9 @@ npm run lint
 
 Curadoria própria a partir de documentação pública (Microsoft Learn/Support, smartmontools, Wikipedia e outras). Cada causa, teste e solução aponta para uma `Fonte` com URL (`data/fontes.csv`). Do CompCat vêm a causa C46 (dobradiça ou carcaça quebrada) e a calibração dos pesos, só com casos de treino.
 
+### Casos reais (perguntas de acompanhamento)
+
+O CompCat não traz respostas às perguntas, então o efeito delas só pode ser medido com casos novos. Em `npm run dev`, o cartão "Já descobriu a causa?", no fim do Overview, grava relato, respostas e causa confirmada em `data/casos_reais.csv`. Registre todos os casos consertados, não só os que o sistema acertou, sem dados pessoais. Esses casos servem só para medir: não entram na calibração.
 
 ## Estrutura
 
