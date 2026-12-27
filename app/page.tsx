@@ -253,17 +253,22 @@ function CausaCard({ c, i, explicacao }: { c: Causa; i: number; explicacao?: str
 
 function Overview({ res, fases }: { res: Resultado; fases: Record<number, Evento> }) {
   const ranking = Object.entries(res.componentes).sort((a, b) => b[1] - a[1]);
+  // Até 4 peças aparecem todas; acima disso, as 3 principais e "Outros" com a soma do resto (o total continua 100%).
+  const resto = ranking.length > 4 ? ranking.slice(3) : [];
+  const barras = ranking.slice(0, ranking.length - resto.length).map(([id, p]) => ({ nome: COMPONENTES[id], p, cor: calor(p), detalhe: "" }));
+  if (resto.length) barras.push({ nome: "Outros", p: resto.reduce((a, [, p]) => a + p, 0), cor: "#a8a29e", detalhe: resto.map(([id]) => COMPONENTES[id]).join(", ") });
   const total = Object.values(fases).reduce((a, f) => a + (f.ms ?? 0), 0);
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       {/* X: visualização (2 colunas × 2 linhas) */}
       <Card titulo="Visualização" className="lg:col-span-2 lg:row-span-2">
         <Pc probs={res.componentes} />
-        <div className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-3">
-          {ranking.slice(0, 6).map(([id, p]) => (
-            <div key={id} className="text-sm text-stone-500">
-              <div className="flex justify-between"><span>{COMPONENTES[id]}</span><b className="tabular-nums">{pct(p)}</b></div>
-              <div className="mt-1 h-2 rounded bg-stone-100"><div className="h-2 rounded" style={{ width: pct(p), background: calor(p) }} /></div>
+        <div className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          {barras.map(({ nome, p, cor, detalhe }) => (
+            <div key={nome} className="text-sm text-stone-500">
+              <div className="flex justify-between"><span>{nome}</span><b className="tabular-nums">{pct(p)}</b></div>
+              <div className="mt-1 h-2 rounded bg-stone-100"><div className="h-2 rounded" style={{ width: pct(p), background: cor }} /></div>
+              {detalhe && <p className="mt-1 text-xs">{detalhe}</p>}
             </div>
           ))}
         </div>

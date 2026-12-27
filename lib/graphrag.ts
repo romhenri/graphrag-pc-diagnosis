@@ -142,11 +142,17 @@ export async function sintetizar(
   };
 }
 
-// Probabilidade de cada componente ser a origem: noisy-OR dos scores das suas causas.
-function porComponente(causas: Causa[]): Record<string, number> {
+// Participação de cada componente na suspeita: noisy-OR dos scores das suas causas, dividido pela soma de todos.
+// Arredonda pelos maiores restos em pontos percentuais inteiros, então o que a tela mostra soma exatamente 100%.
+export function porComponente(causas: Pick<Causa, "componenteId" | "score">[]): Record<string, number> {
   const resto: Record<string, number> = {};
   for (const c of causas) resto[c.componenteId] = (resto[c.componenteId] ?? 1) * (1 - c.score);
-  return Object.fromEntries(Object.entries(resto).map(([k, r]) => [k, 1 - r]));
+  const soma = Object.values(resto).reduce((a, r) => a + 1 - r, 0);
+  if (!soma) return {};
+  const partes = Object.entries(resto).map(([id, r]) => ({ id, exato: (100 * (1 - r)) / soma }));
+  let falta = 100 - partes.reduce((a, p) => a + Math.floor(p.exato), 0);
+  partes.sort((a, b) => (b.exato % 1) - (a.exato % 1));
+  return Object.fromEntries(partes.map((p) => [p.id, (Math.floor(p.exato) + (falta-- > 0 ? 1 : 0)) / 100]));
 }
 
 // Evento de observabilidade: o que cada fase está fazendo, sobre quais dados, resultado, tempo e um trecho de código.

@@ -90,6 +90,7 @@ O favicon é só o corpo dele: <img src="app/icon.svg" width="32" alt="favicon">
 ```bash
 npm run eval                  # avaliação top-1/top-3 nos casos de data/casos_teste.csv
 npm run eval:modelos          # compara modelos do OpenRouter nos mesmos casos
+npm run test:componentes      # checa se as porcentagens das peças somam 100%
 npm run lint
 ```
 
