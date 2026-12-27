@@ -88,6 +88,7 @@ O favicon é só o corpo dele: <img src="app/icon.svg" width="32" alt="favicon">
 ## Development setup
 
 ```bash
+npm run calibrar              # recalcula os pesos INDICA com os casos de treino (depois, npm run load)
 npm run eval                  # avaliação top-1/top-3 nos casos de data/casos_teste.csv
 npm run eval:modelos          # compara modelos do OpenRouter nos mesmos casos
 npm run test:componentes      # checa se as porcentagens das peças somam 100%
@@ -105,14 +106,14 @@ npm run lint
 
 | Rótulo | Qtd. | Propriedades |
 |---|---|---|
-| Sintoma | 31 | id, nome, descricao |
-| Causa | 30 | id, nome, alerta |
-| Componente | 13 | id, nome |
-| Teste | 29 | id, nome, como |
-| Solucao | 30 | id, nome |
-| Fonte | 30 | id, titulo, url |
+| Sintoma | 45 | id, nome, descricao |
+| Causa | 46 | id, nome, alerta |
+| Componente | 16 | id, nome |
+| Teste | 39 | id, nome, como |
+| Solucao | 46 | id, nome |
+| Fonte | 46 | id, titulo, url |
 
-`prob` (0 a 1) é um peso heurístico de curadoria, não uma estatística medida. `custo`: 0 grátis, 1 baixo, 2 médio, 3 alto. `dificuldade`: 1 leigo, 2 intermediário, 3 técnico.
+`prob` (0 a 1) parte de um peso de curadoria (`data/indica_base.csv`) e é ajustado por `scripts/calibrar.ts` com os casos de treino. Serve para ordenar causas, não é uma probabilidade medida. `custo`: 0 grátis, 1 baixo, 2 médio, 3 alto. `dificuldade`: 1 leigo, 2 intermediário, 3 técnico.
 
 ## Pipeline GraphRAG (`lib/graphrag.ts`)
 
@@ -122,7 +123,8 @@ npm run lint
 
 ## Dados
 
-Curadoria própria a partir de documentação pública (Microsoft Learn/Support, smartmontools, Wikipedia e outras). Cada causa, teste e solução aponta para uma `Fonte` com URL (`data/fontes.csv`).
+Curadoria própria a partir de documentação pública (Microsoft Learn/Support, smartmontools, Wikipedia e outras). Cada causa, teste e solução aponta para uma `Fonte` com URL (`data/fontes.csv`). Do CompCat vêm a causa C46 (dobradiça ou carcaça quebrada) e a calibração dos pesos, só com casos de treino.
+
 
 ## Estrutura
 

@@ -29,3 +29,19 @@ X27;Instalar fonte com potência adequada;F01
 X28;Desativar overclock e XMP;F22
 X29;Reconectar ou trocar o cabo SATA;F26
 X30;Reinstalar o Windows (último recurso);F11
+X31;Adicionar memória RAM;F32
+X32;Manter um único antivírus;F32
+X33;Limpar ou trocar o conector de energia;F33
+X34;Atualizar ou regravar a BIOS/UEFI;F34
+X35;Limpar, reconectar ou trocar o teclado;F38
+X36;Corrigir layout e opções de acessibilidade do teclado;F38
+X37;Trocar o painel da tela;F40
+X38;Desligar, secar e limpar as placas em assistência;F40
+X39;Avaliar e trocar as peças danificadas pelo impacto;F46
+X40;Reparar ou trocar a porta danificada;F40
+X41;Reinstalar o driver de som e ajustar a saída;F43
+X42;Ajustar, calibrar ou trocar o touchpad;F40
+X43;Atualizar, reinstalar ou substituir o programa;F41
+X44;Reiniciar o roteador e refazer a conexão;F44
+X45;Remover ou trocar o periférico;F37
+X46;Reapertar, colar ou trocar a dobradiça ou a carcaça;F47

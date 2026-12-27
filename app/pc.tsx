@@ -4,6 +4,7 @@ export const COMPONENTES: Record<string, string> = {
   fonte: "Fonte", placa_mae: "Placa-mãe", cpu: "Processador", memoria: "Memória RAM", gpu: "Placa de vídeo",
   refrigeracao: "Refrigeração", bios: "BIOS/CMOS", armazenamento: "HD/SSD", tela: "Tela e cabos",
   sistema: "Sistema operacional", drivers: "Drivers", bateria: "Bateria", carregador: "Carregador",
+  teclado: "Teclado e touchpad", portas: "Portas e conectores", carcaca: "Carcaça",
 };
 
 // Paleta neutra: só 3 cinzas (stone-100, stone-200, stone-500), sem preto.
@@ -82,7 +83,7 @@ export function Pc({ probs }: { probs: Record<string, number> }) {
       <rect x="104" y="244" width="122" height="10" rx="5" fill={MEDIO} stroke={ESCURO} />
 
       {/* ───── Notebook ───── */}
-      <rect x="44" y="300" width="180" height="104" rx="8" fill={MEDIO} stroke={ESCURO} />
+      <g {...peca("carcaca")} fill={p("carcaca") ? calor(p("carcaca")) : MEDIO}>{dica("carcaca")}<rect x="44" y="300" width="180" height="104" rx="8" /></g>
       <rect x="52" y="308" width="164" height="88" rx="3" fill={CLARO} stroke={ESCURO} />
       <path d="M24 404 L246 404 L262 450 L8 450 Z" fill={MEDIO} stroke={ESCURO} />
       <g {...peca("bateria")}>{dica("bateria")}
@@ -91,6 +92,9 @@ export function Pc({ probs }: { probs: Record<string, number> }) {
       <path d="M84 414v28M128 414v28" {...detalhe} />
       {rotulo(106, 433, "Bateria", "bateria", 11)}
       {rotulo(134, 356, "Notebook", undefined, 11)}
+      <g {...peca("teclado")}>{dica("teclado")}<rect x="178" y="414" width="44" height="28" rx="4" /></g>
+      {rotulo(200, 432, "Tecl.", undefined, 10, "middle", "teclado")}
+      <g {...peca("portas")}>{dica("portas")}<rect x="230" y="414" width="14" height="28" rx="2" /></g>
       <path d="M254 428 H289 V390" {...fio} />
       <g {...peca("carregador")}>{dica("carregador")}<rect x="258" y="356" width="62" height="34" rx="5" /></g>
       {rotulo(289, 377, "Carreg.", "carregador", 10)}

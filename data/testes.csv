@@ -28,3 +28,13 @@ T26;Conferir cabo de vídeo;Verifique se o cabo está na saída da placa de víd
 T27;Restaurar padrões da BIOS;Carregue os padrões (Load Defaults) desativando XMP e overclock e observe a estabilidade;F22
 T28;Verificar espaço livre;Confira se o disco do sistema tem menos de 10% livre;F28
 T29;Reinstalar driver de vídeo limpo;Remova o driver com DDU em modo seguro e instale a versão do fabricante;F23
+T30;Conferir uso de memória;No Gerenciador de Tarefas veja se a memória fica acima de 85% no uso normal;F32
+T31;Inspecionar o conector de energia;Com o aparelho desligado confira sujeira, folga ou pino torto na entrada do carregador;F33
+T32;Testar teclado externo;Ligue um teclado ou mouse USB: se ele funciona, a falha está na peça do notebook;F38
+T33;Procurar sinais de líquido ou queda;Observe trincas, manchas, corrosão e o indicador de contato com líquido;F40
+T34;Testar outra porta ou acessório;Use o mesmo acessório em outra porta e outro acessório na mesma porta;F40
+T35;Solucionador de problemas de áudio;Confira volume, dispositivo de saída e rode o solucionador de áudio do Windows;F43
+T36;Testar outra rede;Conecte pelo celular ou por outro Wi-Fi e compare;F44
+T37;Desconectar periféricos;Retire tudo que está ligado nas portas e reinicie;F37
+T38;Testar outro programa;Faça a mesma tarefa em outro programa ou navegador e consulte o Visualizador de Eventos;F41
+T39;Abrir e fechar a tampa;Observe folga, estalos, rigidez ou plástico trincado perto das dobradiças;F47

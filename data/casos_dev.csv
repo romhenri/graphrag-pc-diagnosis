@@ -1,0 +1,227 @@
+relato;causa_esperada;id_ords;tipo_defeito;texto_original
+Meu notebook está muito lento;C31;restart_216;Performance;Laptop - Running slow - Sped up but new RAM advised
+O notebook está com desempenho ruim, tudo demora;C31;restart_5267;Performance;Performance problems, shown how to improve memory (actual 2 GB).
+Notebook rodando devagar;C31;restart_1365;Performance;Laptop - Running slow - DIY memory upgrade needed
+O computador já estava encostado porque ficou lento demais;C31;anstiftung_2925;Performance;Ausgemustert, läuft zu langsam.Wir haben ihn gereinigt und mehr RAM eingebaut. Damit kann er wieder mithalten.
+O notebook estava funcionando muito devagar;C24;anstiftung_2332;Performance;Das Gerät lief sehr langsam.Nach der Deinstallation des Virenprogrammes von AVG und der Installation von Kaspersky sowie der Deaktivierung einiger Services lief er wieder wie geschmiert.
+O computador ficou lento de repente, e não tem nada usando muita energia nem muita memória;C04;restart_15508;Power/battery;User reports low computer suddenly. Activity monitor reveals no intense power usage - RAM seems fine too. Battery requires servicing. Likely cause of issues. Order new battery A1322
+O notebook não liga, está sem energia;C10;restart_476;Power/battery;Laptop - No power - Motherboard issue
+A bateria do notebook está estufada e o touchpad parou de funcionar;C05;restart_12934;Power/battery;Swollen battery cell, trackpad disabled. Needs battery replacement and trackpad flex cable replacement
+O notebook não carrega;C03;restart_2329;Power/battery;doesn't charge - tested with our charger and helped him buy a new charger
+Não consigo assistir aos vídeos do site de um canal de TV no notebook;C43;restart_14208;Configuration;Cannot access Channel 4 OD - problem with Adobe Flash plug-in
+Não consigo baixar mais nada no notebook, diz que está cheio;C18;restart_16835;Configuration;Can't download, is full.:solution: Explained how to delete files.
+O texto muda de lugar sozinho enquanto eu digito no notebook;C42;restart_8811;Configuration;Text moving when typing. Disabled point stich and buttons in Dell TouchPad SW.
+O notebook não conecta no Wi-Fi;C26;restart_1725;Configuration;Not connecting to WiFi. Needs SCIP driver.
+O notebook liga e funciona, mas não aparece nada na tela dele. Num monitor externo aparece tudo normal;C16;anstiftung_2975;Integrated screen;Der Laptop zeigte auf dem Bildschirm nichts mehr an, lief aber.Die Grafikkarte arbeitete fehlerfrei, denn ein extra angeschlossener Monitor zeigte alles an und das installierte Betriebssystem startete problemlos. Wir vermuten einen defekten Inverter für die Hintergrundbeleuchtung oder ein defektes LCD-/LED-Panel.
+A tela do notebook está danificada, mas num monitor externo dá para usar;C37;restart_5964;Integrated screen;Damaged screen. Needs replacing. Can use remote monitor in meantime. Owner will cost new screen.
+Troquei a tela do notebook por conta própria e mesmo assim ela não funciona;C16;restart_8015;Integrated screen;Return visit. Previously the owner had replaced the screen himself but it still didn't work, visited an earlier Restart Party and was told inverter needed replacing. Bought a new inverter and came to this event to get help installing it. Original inverter actually not faulty but had not been connected! Laptop appeared functional but was missing its hard drive, owner to follow up.
+O Windows XP do notebook não inicia mais;C17;anstiftung_5633;Internal storage;Betriebssystem XP startet nicht mehr.Festplattenfehler, auf anderen Sektor umgelegt, Windows-Reparatur erforderlich
+O notebook não inicia mais;C18;anstiftung_2802;Internal storage;Startete nicht mehr.Auf der Festplatte waren nur noch ein paar Megabyte frei, wir sorgten für Platz und berieten den Gast das Problem in Zukunft zu vermeiden.
+Instalaram o Windows 10 no notebook e agora o sistema não inicia direito;C22;anstiftung_3019;Operating system;Einem Besitzer eines „MSI CX 640“ Laptops konnten wir auch nur bedingt weiterhelfen. Auf diesem Rechner wurde Windows 10 installiert. Vermutlich verhindert ein automatisches Update einen sauberen Systemstart. Hier hilft nur die Rettung aller Daten mittels Erstellung eines Festplattenimages oder der Kauf einer neuen internen Festplatte und die Installation eines neuen Betriebssystems. Die Daten können dann von der vorhandenen „alten“ Platte kopiert werden und sind in diesem Fall nicht verloren.
+Depois que tiraram a bateria, o notebook fica reiniciando o tempo todo;C21;restart_17699;Operating system;After battery removed it reboots all the time. Windows reinstalled fixed the problem.
+O notebook liga mas o sistema não inicia;C21;restart_60;Boot;Laptop - Won't boot - Needs system reinstall, back up
+O notebook não dá boot;C17;restart_12447;Boot;Not booting. HD replaced (SSD). Ubuntu installed
+O notebook não está ligando;C33;restart_15947;Ports/slots/connectors;Not turning on. Continuation of repair at previous party. Mains connector problem
+A entrada de fone de ouvido do notebook não funciona, não sai som;C40;rcwales_3961;Ports/slots/connectors;Laptop headphone port not working, no sound
+O notebook esquenta demais e desliga;C12;restart_3553;Overheating;Overheats and shuts down - cleaned fan
+O teclado do notebook está com defeito;C35;restart_996;Integrated keyboard;Laptop - Faulty keyboard - Needs spare
+Quando ligo o notebook a tela continua escura;C08;anstiftung_5508;System board;Es blieb nach dem Einschalten der Bildschirm dunkel. Wir zerlegten das Gerät und kämpften uns zur BIOS-Batterie vor. Wir untersuchten sie und sie war leer. Wir setzten eine neue Batterie ein und führten bei der Gelegenheit auch Wartungsarbeiten, wie Erneuern der Wärmeleitpaste und Reinigung des Kühlers und Lüfters, durch.
+Faltam parafusos na dobradiça do notebook;C46;restart_8360;Case/chassis;Screws missing from hinge. Unable to repair as no screws at party. Advised to get locally from Maplin.
+O notebook caiu no chão e não liga mais;C39;restart_12675;Internal damage;Laptop dropped, not powering up
+O notebook está rodando devagar;C23;restart_1707;Virus/malware;Running slow - helped with Malware, owner to install new antivirus
+O notebook está com problemas de desempenho;C21;restart_11759;Performance;Performance Issues, Reinstall OS needed after user backs up data
+O notebook está rodando devagar;C21;restart_11754;Performance;Running Slow, OS Reinstall needed
+O notebook está muito lento;C31;restart_16244;Performance;Very slow due to small RAM (RAM soldered to device so replacement not possible)
+O Windows 7 do notebook está lento;C24;restart_14493;Performance;Windows 7 running slow. Non-useful startup software un-installed. Some improvement.
+Meu notebook está devagar;C24;restart_2323;Performance;running slow. removed bloatware
+O notebook não liga, está sem energia;C02;restart_273;Power/battery;Laptop - No power - Needs new power cable
+A entrada de energia do notebook está frouxa;C33;restart_596;Power/battery;Laptop - Power in loose - Fitted replacement
+O notebook não liga;C03;restart_17070;Power/battery;Won't starter - charger broken and needs replacing
+A bateria do notebook está estufada;C05;restart_12719;Power/battery;Gassing battery requires replacement
+O Firefox não abre os sites;C43;restart_10759;Configuration;Firefox not opening sites - exported cert signature from IE, and imported to Firefox trusted CA certs.
+O notebook está lento;C32;restart_3303;Configuration;Running slow - due to duelling, disabled antivirus software. A loose power-in jack needs more attention, after one attempt to fix it to the board made charing impossible
+O notebook está sem som no Linux;C41;restart_9925;Configuration;No sound in Linux. Because manufacterer can't provide proper audio drivers. Just wait and hope that a future kernel release fixes it.
+A impressora e o notebook não funcionam juntos;FORA;restart_16040;Configuration;Printer/laptop not working togetherOpen Office, install Libra, re-install printer
+A tela do notebook está quebrada;C37;restart_7413;Integrated screen;Broken screen needs to be changed
+Uma parte da tela do notebook não funciona;C37;restart_3870;Integrated screen;Part dead screen - new screen needed from USA but costly
+A tela do notebook está com defeito;C37;anstiftung_3932;Integrated screen;bei dem mitgebrachten Laptop ist das Display defekt. Wir haben es ausgebaut - eine Neues wird beschafft.
+O notebook ficou sem espaço;C18;restart_17374;Internal storage;Double back up - laptop has run out of space. Back up sorted. Windows 7 wiped. Update to Windows 10.
+O Windows não inicia;C17;restart_2088;Internal storage;Windows won't boot. Hard drive needed replacing, the rest of the machine is ok
+Quando ligo o notebook aparece um símbolo e não dá para fazer mais nada;C21;restart_6530;Operating system;macbook pro - when turned on a symbol appeared and cannot do any further action - advice given to instal OS
+O notebook não inicia mais o sistema;C21;anstiftung_2439;Operating system;Es war nicht mehr startfähig.Wenn der Gast beim nächsten Mal die Installationsmedien mitbringt, werden wir ein neues Betriebssystem aufspielen.
+O PC trava sempre e cada vez aparece um erro diferente na tela azul. Travou até ao tentar reinstalar o Windows;C09;anstiftung_2285;Boot;PC seiner Tochter mit, der immer abstürzte und jedes Mal unterschiedliche Fehler im Bluescreen anzeigte. Da der Rechner auch schon bei der vorher versuchten Neuinstallation von Windows abstürzte, wurden die Einstellungen im BIOS genauer unter die Lupe genommen. Nach der Deaktivierung einiger Funktionen lief der Rechner wieder und hat auch die Belastungstests – Prozessor- und Speicherauslastung – bestanden.
+O notebook não inicia;C13;restart_119;Boot;Laptop - Won't boot - Think its the graphics card
+A entrada do carregador do notebook parou de funcionar;C33;anstiftung_2714;Ports/slots/connectors;Die Ladebuchse funktionierte nicht mehr. Nach dem Zerlegen wurde die verschmorte Buchse ausgelötet und wenn sie das nächste Mal mit dem Ersatzteil vorbeikommt, bauen wir das Teil wieder zusammen.
+A entrada do cabo de rede do notebook está folgada e a conexão falha;C40;anstiftung_2052;Ports/slots/connectors;Die Netzwerkbuchse sorgte nicht mehr für eine zuverlässige Verbindung zum Stecker, sie wirkte irgendwie „ausgeleiert“. Wir zerlegten das Notebook, um an die Buchse heranzukommen. Eine kurze Internetrecherche brachte leider keinen Erfolg bei der Suche nach einem Ersatzteil. Die Buchse ist sehr kompakt und bei heutigen Herstellern leider nicht zu finden. Ohne Ersatzteil können wir leider nichts tun.
+O notebook superaquece e não fica ligado fora da tomada;C12;restart_7243;Overheating;Overheating, doesn't stay on when unplugged. Fan needed. Fixable.
+Algumas teclas do notebook sumiram;C35;rcint_18244;Integrated keyboard;Enkelel toetsen zijn weg, vervangen?
+O notebook não funciona;C10;restart_12738;System board;Not working - possible system board error. Agreed some tests to do at home with monitor or part to purchase and replace.
+A tela do notebook às vezes pisca quando vejo vídeos;C46;restart_14748;Case/chassis;Screen sometimes flickers when watching videos. Loose hinge, replaced screw.
+O notebook caiu e não inicia;C39;restart_10969;Internal damage;dropped, not booting - needs new battery
+O notebook fica desligando sozinho;C23;restart_2380;Virus/malware;Shutting off (virus?), work in progress - doing back up first
+O notebook está lento;C31;restart_14090;Performance;Slow device needed more RAM and an optimisation
+O notebook está lento e a bateria dura pouco;C24;restart_15748;Performance;Slow running. poor battery life. Deleted surplus software, recommended battery provider.
+O notebook com Windows 10 está lento;C19;restart_5385;Performance;Windows 10 - slow laptop. to return to fit SSD & test.
+O notebook está rodando devagar;C24;restart_12821;Performance;Running slow, programmes need removing
+O netbook fica congelando;C07;restart_1063;Performance;Netbook - Freezing up - Probably the memory
+O notebook está muito lento;C23;restart_14177;Performance;Very slow. Cleaned - c-cleaner, Malwarebytes and ADW
+O notebook está rodando devagar;C31;restart_1682;Performance;Running slow. Added memory, cleaned. User to defrag at home
+O computador está lento;C12;restart_15726;Performance;Computer runs slow. User wants to clean. opened and cleaned
+O PC está muito lento, demora mais de 15 minutos para mostrar a área de trabalho;C32;anstiftung_3062;Performance;Der kleine PC, schon ein bisschen in die Jahre gekommen, lief sehr langsam.Es dauerte über 15 min, bis er dann mal seinen Desktop zeigte. Nach der Entfernung des Virenscanners wurde es dann schon besser. Von der Ausrüstung war er auch ganz schön schwach auf der Brust. Der Besitzer überlegt, ob er ihn für seinen Kinder neu installiert bzw. überhaupt weiterverwenden wird.
+O notebook está lento e com problema de som;C17;restart_1816;Performance;Slow / HD sectors / audio problem. Still has minor networking problem
+O notebook está rodando devagar;C18;restart_9237;Performance;Running slowly. Showed how to delete files.
+O notebook está extremamente lento;C21;restart_15717;Performance;Extremely slow. Tried re-installing OS.
+Sai faísca na entrada de energia do notebook;C03;restart_1823;Power/battery;Sparking at power-in port. Turns out it was a bad charger.
+O notebook carrega mas não liga;C03;restart_5497;Power/battery;Laptop charges, but does not turn on. needs a new charger.
+O notebook não liga e a bateria não carrega;C04;restart_3263;Power/battery;Won't turn on, battery won't charge. Needs replacement battery.
+A bateria do notebook está inchada;C05;restart_2992;Power/battery;Battery bulging - sent to Apple
+O notebook não ligava;C03;restart_10508;Power/battery;Didn't turn on. Found fault in charging plug. Found different plug. Turned on! We thought we were on the way to a fix. Then tried to switch out wifi card (did not accept it) and backed up hard drive. When reinstalling hard drive, computer plug came out and computer shut down. Could not be turned on again. We could not find why!
+O notebook não está ligando;C01;restart_9251;Power/battery;Not turning on. Could be power supply.
+O touchpad não funciona e está saltando para fora, e a bateria não carrega;C05;restart_9051;Power/battery;Trackpad not working, bulging out of case. Battery not charging. Battery had failed and bulged, pushing trackpad out of alignment. Removed battery and realigned trackpad. User given instruction on how to find and fit new battery (iFixit guide).
+O notebook só funciona na tomada;C04;restart_1915;Power/battery;Only works on mains. needs new battery.
+A bateria do notebook não carrega;C03;anstiftung_1811;Power/battery;Ladung des Akkus geht nicht - Drahtbruch am ausgangsseitigen Stecker des Netzteils.
+O PC desliga depois de alguns segundos;C01;restart_5298;Power/battery;Powers off after a few seconds. Work in progress, possible power supply
+O PC parou de funcionar e solta um cheiro forte quando tento ligar;C01;anstiftung_2069;Power/battery;funktionierte nicht mehr und roch sehr streng, wenn man versuchte, ihn zu starten. Wir stellten ein defektes Netzteil fest und konnten im Elektroschrottcontainer ein funktionierendes finden und einbauen. Der Stecker musste noch etwas angepasst werden, weil das Netzteil deutlich neuer war als der Rechner, aber das klappte.
+O notebook não liga;C13;restart_9917;Power/battery;Does not switch on. Damaged graphics card
+O notebook descarrega muito rápido;C04;restart_2695;Power/battery;Dies very quickly - needs new battery
+Bateria estufada, touchpad e teclado não respondem e não aparece nada na tela;C05;restart_12978;Power/battery;swollen battery, non-responsive trackpad and keyboard except the power button, no display on screen
+O PC não liga;C01;restart_17703;Power/battery;Ne démarre pas Alimentation out
+O notebook não ligava;C04;restart_3354;Power/battery;Would not switch on. Needed new battery
+O notebook não carrega;C03;restart_16582;Power/battery;Doesn't charge - advice given on charger to purchase
+A bateria do notebook dura muito pouco;C04;restart_6572;Power/battery;Principal battery with too low capacity. Removed the battery and installed Linux Mint instead of Windows
+Depois de instalar o Windows o notebook ficou sem som;C41;rcint_9202;Operating system;na windows pro geen geluid meer - driver niet ge?Ønstalleerd
+Os documentos do Word abrem todos embaralhados;C43;restart_14209;Configuration;Word documents scrambled. Problem with Avast anti-virus
+A webcam do notebook não funciona;C45;restart_8267;Configuration;webcam not functioning - clash with scanner
+O notebook está sem espaço no disco;C18;restart_14093;Configuration;No space on HDD + antivirus install
+O notebook não mostra mais nada na tela, mas o sistema parece iniciar;C13;anstiftung_2549;Configuration;Es zeigte auf seinem Display nichts mehr an. Das Betriebssystem schien zwar zu starten, aber ohne Anzeige kann man nichts mehr machen. Höchstwahrscheinlich liegt auch hier der bekannte NVIDIA-Grafikfehler vor.
+O notebook está com problema na tela;C16;restart_6515;Integrated screen;Screen problem. Need a new screen inverter
+A tela do notebook fica piscando;C16;restart_10653;Integrated screen;Screen flickering. Likely poor screen cable connection. Screen not removed because of very busy session/little time. User can use the device in the mean time
+A imagem da tela some e volta dependendo da posição da tampa do notebook;C16;anstiftung_2181;Integrated screen;An einem Laptop gab es einen Wackelkontakt am Display. Je nach Stellung des Deckels ging es und dann wieder mal nicht. Informativ haben wir das Gerät geöffnet und uns das angesehen. Den Kabelbaum gibt es als Ersatzteil, allerdings ist der Preis ganz schön hoch.
+A tela do notebook está rachada;C37;restart_6519;Integrated screen;Screen cracked. Need new screen
+A tela do notebook está quebrada;C37;restart_7829;Integrated screen;Broken screen. Spare part not available.
+Metade da tela do notebook está embaçada;C37;restart_6059;Integrated screen;Screen half fuzzy. Needs new screen.
+A tela rachou e não mostra nada, e a barra de espaço não funciona;C37;restart_9883;Integrated screen;Screen cracked & totally non-functional. Spacebar not working. Advised to buy a new screen.
+A tela molhou e agora tem manchas por toda parte quando ligo;C38;rcint_31800;Integrated screen;Scherm is nat geworden, er zitten nu overal vlekken op als je hem aanzet. Drogen heeft niet geholpen. Scherm moet worden vervangen
+A tela piscava e apagava;C37;restart_7292;Integrated screen;2017-10-13 Friday Donated HP desktop, laptop, Screen, keyboard, mouse and Ethernet cable. The screen was faulty and flickered off (at a later date replaced with a working screen). Gave a short introduction to Ubuntu gnu/Linux. Conclusion very intuitive
+A tela do notebook não acende;C37;restart_16881;Integrated screen;Screen won't light. Panel damaged beyond repair. replacement not found.
+A tela do notebook quebrou;C37;restart_1548;Integrated screen;Screen broken. needs spare part,
+A luz de fundo da tela do notebook não funciona;C16;anstiftung_2649;Integrated screen;Aus zwei baugleichen Notebooks, von denen bei einem die Display-Hinterleuchtung nicht ging, wurde ein funktionierendes gemacht.
+O notebook congela ao iniciar;C17;restart_3155;Internal storage;Freezes at boot. Hard Disc error detected.
+O notebook não inicia;C17;restart_907;Internal storage;Laptop - Not booting - HD needs replacing
+O PC está rodando devagar;C17;restart_706;Internal storage;PC Tower - Running slow - Needs new HD
+O notebook não dá boot;C17;restart_15544;Internal storage;Device not booting : HDD needs to be changed
+O notebook demora muito para iniciar;C17;restart_16356;Internal storage;Slow booting. New hard disk needed.
+O PC não funciona direito e só mostra mensagens de erro;C07;anstiftung_2216;Internal storage;Funktionierte nicht mehr zuverlässig und zeigte nur noch Fehlermeldungen an.Der angezeigte Fehlercode führte zu einem defekten RAM-Speicherbaustein, der schließlich ausgelötet und gegen einen neuen getauscht wurde. Des Weiteren war es auf der Platine stellenweise zu einer Ablösung der Kupferschicht gekommen, weshalb auch einige delaminierte Leiterzüge ausgebessert werden mussten.
+O notebook tem dificuldade para iniciar;C17;anstiftung_1639;Internal storage;Startschwierigkeiten zeigte ein Acer „TravelMate 290 Series (CL51)“ Notebook, was, wie sich herausstellte, wohl an einem Festplattenschaden lag. Die Probleme bei Zugriff auf die HDD konnten heute aus Mangel an Diagnosetools (Linux Live-CD) und, da unser Helfer mit dem passenden Festplattenadapter diesmal nicht zugegen war, leider nicht eingehender untersucht werden. Wir baten den Gast daher, für eine weitere Überprüfung und Datenrettung beim nächsten Termin mit einer neuen Festplatte wiederzukommen.
+O sistema inicia devagar, as janelas levam minutos para abrir e a luz do HD fica sempre acesa;C17;anstiftung_2367;Internal storage;Das Betriebssystem startete nur träge und ein Arbeiten war nicht möglich. Die Fenster öffnen sich erst nach Minuten und die Festplatten-LED leuchtete ständig. Als erstes wurde die Platte auf Oberflächenfehler gescannt. Auch hier wurden in regelmäßigen Abständen Sektorfehler gefunden. Die Festplatte wurde ausgetauscht und der Inhalt der alten Platte auf die neue kopiert. Wir konnten helfen und der Rechner arbeitet - auch mit seinem hohen Alter - wieder.
+O notebook não funciona;C17;restart_16577;Internal storage;Not working - needs new hard drive
+A tela do notebook fica preta;C21;anstiftung_4513;Operating system;Reparaturnummer 73 und 110. Bildschirm bleibt schwarz. Systemdateien beschädigt. Neues System aufgespielt
+O notebook dá tela azul;C21;restart_5728;Operating system;Laptop - blue screen. Advice given - system reinstall
+O notebook não funciona;C21;restart_10311;Operating system;Not working - Software problems?:solution: Reinstall OS
+O notebook inicia com uma mensagem de erro;C22;anstiftung_4309;Operating system;Computer fährt mit Fehlermeldung hoch, Windows-Update nicht vollständig
+O Windows se atualizou sozinho e agora não inicia direito, sem menu Iniciar;C22;restart_8993;Operating system;Windows 8 auto-updater screwed up and the laptop was no longer booting properly into the OS, launching no start menu and some vital parts of the OS. The laptop was booted into safe mode and the start-menu function was restored (Mark please update this). Functionality was not full, but the user was satisfied, and we recommended that they get a spare hard drive to back up sensitive data and try installing an easier Linux distro on the laptop.
+O notebook não inicia;C17;restart_630;Operating system;Laptop - Won't boot - Suspect it's the HD
+O notebook não inicia e mostra Reboot and select proper boot device;C20;restart_8937;Boot;Was reported as not starting.Message at boot was 'Reboot and select proper Boot device'.Had 2 drives - 1 500Gb HDD, 1 32Gb SSD. Same message showing when booting from both.Seems it was a corrupted boot partition or corrupted partition table. Odd error message of '??? ???' (see photo) when trying to install Xubuntu into a new partition. After backing up everything we started with fresh partition table and installed Xubuntu - all fine.
+O notebook não dá boot;C20;restart_1068;Boot;Laptop - Not booting - Needed Windows repair disk
+O notebook não inicia;C22;restart_610;Boot;Laptop - Won't boot - Windows update
+O notebook entra no reparo de inicialização e o HD faz barulho;C17;restart_15831;Boot;booting to startup repair, hard drive making noise:solution: needs new harddrive and new operating system
+O notebook não inicia;C10;restart_986;Boot;Laptop - Not booting - Motherboard
+Aperto o botão do notebook e não acontece nada;C34;restart_7244;Boot;Nothing happens. BIOS problem. Fixable.
+As portas USB do PC não funcionam;C40;anstiftung_4815;Ports/slots/connectors;Kabel innen anstecken weil USB Buchsen nicht funktionieren
+A entrada de fone não funciona e o notebook desliga sozinho;C40;restart_3469;Ports/slots/connectors;Audio jack not working, and switches itself off
+A bateria não carrega mesmo com o carregador ligado, a entrada está frouxa;C33;anstiftung_3440;Ports/slots/connectors;An dem Notebook von Fujitsu Siemens war die Ladebuchse ausgeleiert, weswegen der Akku bei verbundenem Netzteil nicht mehr aufgeladen wurde. Wir löteten die Ladebuchse von der Platine und recherchierten im Internet nach einem geeigneten Ersatz, wurden jedoch nicht fündig, da auch das Notebook sehr alt war. Der Gast entschied sich daher letztlich gegen eine Reparatur und will sich nun lieber ein neues Gerät kaufen.
+A entrada de energia do notebook não funciona;C33;restart_8808;Ports/slots/connectors;Power jack not working. Hardwired cable to PCB.
+A conexão do carregador com o notebook falha;C33;restart_11731;Ports/slots/connectors;connection with power adapter problematic. needs new internal cable for plug. Will buy online and come back
+A entrada de energia do notebook está solta;C33;restart_5985;Ports/slots/connectors;Power-in socket loose. repaired once by Restart. Adv new socket now needed. Owner will return with part to fit.
+Aparecem listras na tela do notebook;C16;restart_12977;Ports/slots/connectors;strips on screen, connection issue
+Listras na tela do notebook;C16;restart_12715;Ports/slots/connectors;Strips on screen, damaged connector flex
+O notebook está barulhento e lento;C12;anstiftung_1546;Overheating;läuft laut ist und langsam.Reinigung des Lüfters und Kühlers
+Aparece erro de falha na ventoinha quando ligo o PC;C12;fixitclinic_147;Overheating;Desktop computer ~ Fan failed error message at boot up
+O notebook esquenta e desliga à força;C12;restart_5703;Overheating;Fan runs hot, forces shutdown. User reported laptop stored in dusty environment. Disassembled, airflow and fan assembly cleaned, GPU and CPU reseated with new thermal paste, working
+O notebook superaquece e desliga;C12;anstiftung_5551;Overheating;Laptop überhitzt und schaltet ab.Demontiert, Lüfter und Kühlkörper gereinigt, Wärmeleitpaste erneuert, BIOS-Batterie überprüft
+O notebook inicia em modo seguro e depois esquenta;C12;restart_3335;Overheating;Starts in safe mode and then heats up. Fan doesn't work
+O notebook desliga sozinho depois de um tempo;C12;anstiftung_2238;Overheating;Er schaltete sich nach einer Weile immer wieder aus.Es hatte sich ganz schön viel Staub in den Kühlöffnungen angesammelt - er wurde geöffnet und gereinigt.
+O notebook trava e cai o tempo todo;C11;anstiftung_1080;Overheating;Stürzt immer abWärmeleitpaste erneuern
+As teclas do notebook estão estranhas;C35;restart_3560;Integrated keyboard;Keys are acting funny - cleaned
+O teclado do notebook está com defeito;C35;anstiftung_3718;Integrated keyboard;Tastatur defektTastatur getauscht
+O teclado do notebook não funciona;C38;restart_16376;Integrated keyboard;Keyboard not working - dismantled unit, keyboard has had fluid ingress. Customer wanting a low cost fix so disconnected keyboard and attached an external USB keyboard. Will suggest a full repair once parts are costed.
+As teclas do notebook ficam grudando;C35;restart_12012;Integrated keyboard;Keys sticking. Needs a new keyboard.
+Não consigo digitar nada no teclado do notebook;C35;anstiftung_3069;Integrated keyboard;Über die Tastatur ist keine Eingabe möglich. Ausgebaut, Besucher versorgt eine Neue.
+O notebook não inicia;C35;anstiftung_2764;Integrated keyboard;Zenbook startet nicht - unzuverlässigen Kontakt am Tastatur-SteckverbinderNachlöten der Kontaktstellen, Sicherung des Flachbandkabels mit Klebeband gegen Herausrutschen.
+O notebook não dá sinal de vida;C07;restart_3425;System board;No sign of life - it was faulty RAM
+O notebook não liga;C10;restart_7916;System board;Not switching on. Motherboard problem.
+O notebook não recebe energia;C10;restart_64;System board;Laptop - Gets no power - Appears to be a motherboard issue
+Aparece mensagem de bateria interna fraca;C08;restart_13662;System board;Low internal battery message. We change the button cell.
+O notebook não liga;C10;restart_9919;System board;Doesn't turn on, burned MOSFET on the motherboard. Probably not worth the repair, but still technically possible with spare part.
+O notebook parou de ligar, só liga às vezes e na tomada;C10;restart_14747;System board;Stopped turning on at the end of July - only powers up when plugged into mains (sometimes). Short on board - referral for microsoldering
+A energia do PC cai sozinha;C10;restart_341;System board;PC tower - Power cuts out - Needs new motherboard
+A imagem sumia às vezes e agora não aparece mais nada na tela;C13;anstiftung_4263;System board;Es zeigte erst sporadisch und dann gar kein Bild mehr an. Dies ist bei dieser Serie ein häufiger Fehler. Mit Heißluft löteten wir den Grafik-Chip erfolgreich nach, der sich von der Leiterplatte gelöst hatte.
+O notebook não funciona;C10;restart_16885;System board;Not working. System board failure
+A dobradiça da tela do notebook quebrou;C46;rcint_23579;Case/chassis;gebroken scharnier van het beeldscherm
+A dobradiça está frouxa e a tela do notebook não para na posição;C46;anstiftung_4237;Case/chassis;An einem „Latitude D430“ Notebook war ein Scharnier ausgeleiert und wesentlich zu leichtgängig, sodass es den Bildschirm nicht mehr zuverlässig in Position hielt. Bei näherem Hinsehen stellten wir fest, dass sich die Pressverbindung der Scharnierachse gelöst hatte und lediglich wieder eingepresst werden musste. So war dafür dann doch kein Ersatzteil nötig und die Reparatur schnell erledigt.
+A carcaça do notebook está quebrada na dobradiça;C46;restart_5136;Case/chassis;Badly broken top and bottom case at hinge. Non economic repair
+Caiu água no notebook e ele não inicia;C38;restart_3863;Internal damage;Won't boot - water damage. Leave a week to dry out.
+O notebook não liga depois que molhou;C38;restart_4490;Internal damage;Not turning on due to water damage on motherboard
+Derramei água no notebook e a bateria não funciona;C38;restart_6780;Internal damage;spiller water on it. battery not working. advised to dry out with rich, hairdryer etc and test again
+Deixei o notebook cair ontem e ele não liga mais;C39;rcint_13090;Internal damage;Gaat niet meer aan, gisteravond laten vallen
+A ventoinha do notebook faz um ruído de raspagem;C12;restart_12975;Internal damage;Fan making grinding sound. Took apart and cleaned. Mild improvement but still some sound. Might need new fan to completely fix.
+O notebook está super lento;C23;restart_3432;Virus/malware;Running super slow - full of malware
+O notebook com Windows 10 está lento;C23;restart_13210;Virus/malware;Runs slowly. Windwoes 10 on machine. Some malware removed, ad blocker put on, advice given etc.
+Aparecem mensagens de erro no notebook;C23;restart_1272;Virus/malware;Error messages. Malware cleaned and advice given.
+O notebook liga e depois a tela fica preta;C23;restart_16039;Virus/malware;Machine turns on then screen goes blankMalware problem, W10 install
+O notebook está com problema de internet;C23;restart_171;Virus/malware;Laptop - Internet issue - Virus problem
+O notebook está lento e cheio de falhas;C23;restart_6902;Virus/malware;Slow and buggy (possible malware)
+O navegador de internet não abre mais;C23;anstiftung_2873;Virus/malware;Es startete der Internetbrowser nicht mehr.Vermutlich wurde eine Software mit unerwünschtem Inhalt installiert. Wir machten eine Neuinstallation des Laptops und empfahlen, grundsätzlich jede heruntergeladene Software aus dem Internet mit einem Onlinevirenscanner zu prüfen, bevor diese auf dem Rechner geöffnet wird.
+As atualizações do Windows não acontecem;C23;restart_16862;Virus/malware;Updates not happening:solution: Found malware and bloatware causing change of search engine, performance issues and potentially preventing Windows update. Installed MalwareBytes free antivirus and removed bloatware.
+A tela do notebook fica escura;C16;anstiftung_2243;Integrated screen;Er verweigerte angeblich seinen Dienst. Der Nutzer berichtete zudem von Problemen mit dem Monitor, dessen Bildschirm - wohl aufgrund einer kaputten Hintergrundbeleuchtung - dunkel blieb. Er hatte daher gleich einen neuen im Gepäck, mit dem der Rechner jedoch tadellos funktionierte, sodass wir vor Ort lediglich einige Tests durchführten und Leistungsoptimierungen vornahmen, um den PC etwas flotter zu machen.
+A tela do notebook não funciona;C16;restart_4528;Integrated screen;Loose wire, screen not working. Needs new screen. Can fit himself now.
+O vidro da tela do notebook rachou;C37;restart_12937;Integrated screen;Cracked digitiser, needs screen assembly replacement
+A tela do notebook foi estilhaçada;C37;restart_1073;Integrated screen;Laptop - Smashed screen - Advised on spare part
+A tela não funciona;C37;restart_1173;Integrated screen;Monitor not working, need to be changed
+A tela do notebook quebrou;C37;restart_14777;Integrated screen;Screen broken - needs replacement or retrieve data
+O notebook tem problema para iniciar;C17;rcwales_136;Internal storage;Laptop Problems with start, hard disk is probably broken
+O notebook não funciona;C17;restart_17066;Internal storage;Not working - Toshiba HDD failed, unable to recover data
+O notebook não dá boot;C17;restart_1356;Internal storage;Laptop - Does not boot - Needs new HD
+O notebook fica com a tela escura mas ouço a ventoinha;C06;anstiftung_2224;Internal storage;Ein ASUS Notebook blieb dunkel, obwohl der Lüfter zu hören war. Des Rätsels Lösung war einfach: ein RAM-Speicherriegel war nicht richtig eingesteckt. Nach der Korrektur lief alles wieder gut.
+O notebook liga mas não inicia o sistema;C17;restart_11721;Internal storage;turns on, but doesn't start up. data was backed up, but we think owner will recycle rather than reuse (needs new hard drive)
+O notebook não inicia;C17;restart_5678;Internal storage;Not booting - determined the problem was the harddrive
+O notebook não inicia;C17;restart_720;Internal storage;Laptop - Not booting - Boots, needs new HD
+A imagem ocupa só uma parte da tela;C14;restart_12973;Internal storage;The image occupies only part of the screen. There was a missing driver, which we downloaded. But the hard drive is broken (a mechanical drive with block damage). Needs a new hard drive.
+O notebook não inicia;C20;restart_136;Boot;Laptop - Won't boot - Needs windows boot disc
+O notebook não estava carregando;C33;restart_2455;Ports/slots/connectors;Wasn't charging - power in cable pin bent back
+Os alto-falantes e o microfone do notebook não funcionam;C40;restart_1724;Ports/slots/connectors;Speakers and microphone not working. Bent headphone socket fixed, now working.
+O notebook não carrega;C33;restart_4088;Ports/slots/connectors;won't charge, needs a new charging port
+O notebook liga mas não aparece nada na tela;C16;restart_12440;Ports/slots/connectors;Power on but no screen. Reboot + reseat screen cable
+O notebook não carrega mais;C33;anstiftung_2577;Ports/slots/connectors;Es ließ sich nicht mehr laden. Die Netzteilbuchse im Laptop war zerbrochen und ein Draht abgerissen. Wir haben die Buchse geklebt und den Draht wieder angelötet. Damit ging es erst einmal wieder, war aber auf Bewegung sehr anfällig (kein Kontakt mehr zum Stecker, wahrscheinlich ausgeleiert). Der Besitzer versucht, eine neue Buchse zu bekommen und wir können sie das nächste Mal tauschen. Alternativ gäbe es noch die Möglichkeit, eine neue Buchse nach außen zu verlegen.
+O notebook não carrega;C33;restart_12053;Ports/slots/connectors;Doesn't charge/fixed power socket
+A entrada do carregador está gasta e não dá contato;C33;anstiftung_2413;Ports/slots/connectors;Es war die Netzteilbuchse ausgeleiert und gab keinen Kontakt mehr. Wir zerlegten das Gerät und löteten die Buchse aus. Wenn ein Ersatzteil besorgt wird, kann die Reparatur weitergehen.
+O notebook está sempre quente, mesmo com a ventoinha no máximo;C12;anstiftung_2913;Overheating;Lief im Betrieb - selbst bei Volllast des Lüfters - ständig heiß.In solchen Fällen behindert meist Staub und Dreck, der mit der Zeit die Lüftungsöffnungen zugesetzt hat, eine ausreichende Kühlung. Hier lohnt es sich, das Gerät zu öffnen und gründlich zu reinigen. Als das Gehäuse geöffnet war, wurde es innen vorsichtig mit Pinsel und Druckluft gereinigt.
+O notebook esquenta rápido;C12;anstiftung_2750;Overheating;Wurde schnell heiß.Der Lüfter war sehr verschmutzt, wurde gereinigt.Das nächste Mal müssen wir nochmal mit Druckluft ran.
+O notebook desliga depois de alguns minutos, pior em dias quentes;C12;anstiftung_5394;Overheating;Nach ein paar Minuten schaltete sich das Gerät aus, besonders schnell an warmen Tagen. Wir vermuteten eine Überhitzung durch mangelhafte Kühlung. Wir nahmen das Gerät auseinander und könnten einen dicken Filzbelag vor dem Wärmetauscher entfernen. Nun kann der Lüfter wieder „durchatmen“ für gute Kühlung sorgen.
+O notebook está lento e barulhento;C12;restart_350;Overheating;Laptop - Running slow and loud - Cleaned it
+O notebook superaquece e desliga;C12;restart_1989;Overheating;overheats and shuts down. good clean up
+O notebook superaquece e apaga;C12;restart_1539;Overheating;Overheats, conts out. Cleaned out fan.
+O notebook está superaquecendo;C11;restart_6414;Overheating;Overheating, replaced thermal paste and it's good to go
+A ventoinha do notebook está barulhenta;C12;restart_3258;Overheating;Fan is noisy. Cleaned the fan.
+Caiu azeite no teclado e as teclas às vezes grudam;C38;restart_15188;Integrated keyboard;User spilled olive oil over keyboard a week ago. Dried it up with paper towels. Only dropped on bottom left quadrant of keyboard. )Reports that everything works fine but keys sometimes get sticky. Will check for replacement keybard
+Algumas teclas não funcionam depois que derramei líquido;C38;restart_11787;Integrated keyboard;Some keys not working after spillage. Recommended keyboard replacement.
+O teclado parou porque derramaram suco nele;C38;anstiftung_1855;Integrated keyboard;Tastatur streikte, weil jemand Saft darauf verschüttet hatte. Eine Reinigung war leider nicht möglich. Wir empfahlen dem Besitzer den Kauf einer neuen Tastatur und suchten im Internet auch gleich kompatible Modelle heraus.
+Algumas teclas do notebook não funcionam;C35;anstiftung_3652;Integrated keyboard;Einige Tasten funktionieren nicht. Tastatur gereinigt, Update deinstalliert, iTunes aktualisiert
+O teclado troca letras e algumas teclas não funcionam;C35;restart_5511;Integrated keyboard;Keyboard shifted some keys not working. Cleaned and replaced stuck keys.
+Uma tecla do notebook quebrou e fica presa;C35;restart_13751;Integrated keyboard;blijft hangen - toets klavier stuk, nieuw klavier kopen
+Algumas teclas pararam de funcionar;C35;anstiftung_2540;Integrated keyboard;Einige Tasten funktionierten nicht mehr. Hier ist eine Ersatztastatur nötig, weil Fehlersuche und Reparatur für uns nicht möglich sind.
+O computador não dá imagem;C10;restart_6674;System board;no output. tested. many capacitors blown on main board. uneconomic repair.
+Ao ligar aparece CMOS battery low e o notebook desliga;C08;anstiftung_1852;System board;zeigte beim Einschalten die Meldung „CMOS battery low“ und ging wieder aus. Wir zerlegten gemeinsam das Gerät, was wegen versteckter Befestigungen sehr aufwändig war, und legten die Batterie frei. Der Besitzer besorgt eine neue und wir werden das Teil dann wieder zusammenbauen.
+O notebook não inicia;C08;anstiftung_3950;System board;fährt nicht hoch, BIOS Batterie leer
+O notebook esquece as configurações toda vez que liga;C08;anstiftung_2833;System board;Thinkpad vergisst die Einstellungen - die Vergesslichkeit beim Booten schaffte ein Wechsel der CMOS-Batterie Abhilfe
+O notebook não inicia;C10;restart_63;System board;Laptop - Won't boot - Appears to be a motherboard issue
+A tela do notebook não funciona;C13;restart_12971;System board;The screen doesn't work. Tried to reflow the GPU, but it was dead. Needs new GPU.
+O notebook não liga mais, a luz de energia só pisca fraca;C10;anstiftung_1762;System board;Rechner läuft nicht mehr an. Power-LED pulsiert nur schwach.Ursache: Elkos auf dem Mainboard sind ausgelaufen.
+O notebook não carrega;C10;restart_12819;System board;Laptop not charging, needs new motherboard
+O notebook não inicia;C13;restart_139;System board;Laptop - Won't boot - Think its the graphic card
+A tampa do notebook não para em pé, a dobradiça quebrou;C46;anstiftung_5026;Case/chassis;Deckel hält nichtNotebook Gelenk gebrochen.Mit Superkleber stabilisiert. Mehr war nicht möglich.Deckel hält leider nicht.
+As dobradiças da tela do notebook estão soltas;C46;restart_15676;Case/chassis;Hinges from laptop to screen are loose
+A dobradiça do notebook quebrou dos dois lados;C46;restart_10188;Case/chassis;Hinge broken on both ends - possibly manufacturing flaw. Request new top casing or metal bracket
+A dobradiça quebrou e o notebook está difícil de abrir;C46;restart_16093;Case/chassis;Hinge broken. Hinge found to be loose making it hard to open. However, damage not thought significant enough to justify taking laptop apart.
+A dobradiça do notebook quebrou;C46;restart_6581;Case/chassis;Broken hinge - unable to reattach it, but we managed to make it usable again
+Caiu líquido no notebook;C38;restart_100;Internal damage;Laptop - Liquid damage - Needs new keyboard

@@ -29,3 +29,19 @@ C27;Plano de energia em modo economia (throttling);cpu;;F30
 C28;Fonte subdimensionada para a placa de vídeo;fonte;;F01
 C29;Overclock ou perfil XMP instável;bios;;F22
 C30;Cabo SATA ou conector do disco solto;armazenamento;;F26
+C31;Memória RAM insuficiente para o uso;memoria;;F32
+C32;Vários antivírus instalados ao mesmo tempo;sistema;;F32
+C33;Porta de carregamento solta ou danificada;portas;;F33
+C34;Firmware da BIOS/UEFI corrompido;bios;;F34
+C35;Teclado defeituoso, sujo ou com cabo solto;teclado;;F38
+C36;Layout ou acessibilidade do teclado mal configurados;sistema;;F38
+C37;Painel da tela quebrado ou defeituoso;tela;;F40
+C38;Dano por líquido;placa_mae;Desligue, tire da tomada e não ligue até secar e inspecionar;F40
+C39;Dano por queda ou impacto;carcaca;;F46
+C40;Porta USB, de áudio ou de vídeo danificada;portas;;F40
+C41;Driver ou configuração de som incorretos;drivers;;F43
+C42;Touchpad ou digitalizador defeituoso ou descalibrado;teclado;;F40
+C43;Programa incompatível, desatualizado ou com defeito;sistema;;F41
+C44;Roteador, sinal ou configuração de rede com problema;sistema;;F44
+C45;Periférico conectado causando conflito;portas;;F37
+C46;Dobradiça ou carcaça quebrada;carcaca;;F47

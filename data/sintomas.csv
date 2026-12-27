@@ -1,5 +1,5 @@
 id;nome;descricao
-S01;Não liga;Ao apertar o botão nada acontece: sem luzes, sem ventoinhas, sem som
+S01;Não liga;Não liga, não recebe energia ou não dá sinal de vida ao apertar o botão
 S02;Liga mas sem imagem;Ventoinhas e luzes ligam mas o monitor/tela fica preto
 S03;Bipes ao ligar;O computador emite bipes ou pisca LEDs de diagnóstico ao ligar (POST)
 S04;Desliga sozinho;Desliga de repente sem aviso durante o uso
@@ -19,7 +19,7 @@ S17;Bateria não carrega;Bateria não carrega ou fica parada em uma porcentagem
 S18;Bateria dura pouco;A bateria descarrega muito rápido
 S19;Só liga na tomada;Notebook só funciona conectado ao carregador
 S20;Carcaça estufada;Touchpad ou carcaça do notebook levantando/deformando
-S21;Data e hora resetam;Relógio e configurações da BIOS voltam ao padrão toda vez que liga
+S21;Data e hora resetam;Relógio ou configurações da BIOS se perdem, ou aparece aviso de bateria interna/CMOS fraca
 S22;Wi-Fi não funciona;Wi-Fi não aparece ou não conecta
 S23;Trava em jogos;Trava, desliga ou reinicia ao jogar ou usar programas pesados
 S24;Arquivos corrompidos;Arquivos corrompidos, somem ou dão erro ao abrir/copiar
@@ -30,3 +30,17 @@ S28;Cheiro de queimado;Cheiro de queimado ou estalo vindo do computador
 S29;Resolução baixa;Resolução baixa, sem opção de ajustar ou sem aceleração de vídeo
 S30;Travamentos aleatórios;Congela ou trava aleatoriamente mesmo em uso leve
 S31;Instável após overclock/XMP;Problemas começaram depois de ativar overclock ou perfil XMP da memória
+S32;Sistema não inicia;Não inicia ou não dá boot: o computador liga, mas o sistema não carrega, trava no começo ou não termina de iniciar
+S33;Disco cheio;Aviso de pouco espaço ou falta de espaço para salvar, baixar ou instalar
+S34;Teclado com falha;Teclas não respondem, grudam, repetem ou digitam caracteres errados
+S35;Touchpad ou cursor com falha;Touchpad não responde ou o cursor se move ou salta sozinho
+S36;Sem som;Nenhum som ou som com falhas nos alto-falantes ou no fone
+S37;Porta ou conector com falha;Entrada USB, de fone, de vídeo ou outra porta solta, quebrada ou sem funcionar
+S38;Plugue do carregador frouxo;Entrada de energia do notebook solta, gasta, quebrada ou sem contato, ou que só carrega em certa posição
+S39;Tela quebrada ou com defeito;Tela rachada, com manchas, com uma parte que não funciona, ou relato genérico de tela com defeito
+S40;Contato com líquido;Água, café ou outro líquido caiu no equipamento
+S41;Queda ou pancada;O equipamento caiu ou levou uma pancada antes do problema
+S42;Programa ou site com erro;Um programa, site ou recurso específico falha enquanto o resto funciona
+S43;Sem internet;Conecta à rede mas não navega, ou a conexão cai
+S44;Dobradiça ou carcaça danificada;Dobradiça, tampa ou carcaça quebrada, solta, dura ou sem parafusos
+S45;Não funciona;Relato vago de que o computador parou ou não funciona, sem dizer o que acontece
