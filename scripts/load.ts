@@ -1,13 +1,6 @@
 // Reconstrói o grafo do zero a partir de data/*.csv (idempotente).
-import { readFileSync } from "node:fs";
+import { csv } from "../lib/csv";
 import { driver, run } from "../lib/db";
-
-// CSV separado por ";" sem aspas: nenhum campo contém ";".
-function csv(name: string): Record<string, string>[] {
-  const [head, ...rows] = readFileSync(`data/${name}.csv`, "utf8").trim().split("\n");
-  const cols = head.split(";");
-  return rows.map((r) => Object.fromEntries(r.split(";").map((v, i) => [cols[i], v.trim()])));
-}
 
 async function main() {
   await run("MATCH (n) DETACH DELETE n");
