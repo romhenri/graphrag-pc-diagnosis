@@ -132,6 +132,41 @@ function Perguntas({ perguntas, responder }: { perguntas: Pergunta[]; responder:
 }
 
 // Mesma base antes e durante o processamento: o input fica parado e o thinking aparece embaixo dele.
+function Configuracoes({ narracao, configurar }: { narracao: boolean; configurar: (valor: boolean) => void }) {
+  const painel = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" aria-label="Configurações" title="Configurações" aria-haspopup="dialog"
+        onClick={() => painel.current?.showModal()}
+        className="absolute right-4 top-4 z-10 grid size-11 place-items-center rounded-full border border-stone-200 bg-white text-stone-600 shadow-sm hover:bg-stone-50 hover:text-stone-950 sm:right-6 sm:top-6">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M22.3 10.0 22.3 14.0 19.9 14.1 19.1 16.1 20.7 17.9 17.9 20.7 16.1 19.1 14.1 19.9 14.0 22.3 10.0 22.3 9.9 19.9 7.9 19.1 6.1 20.7 3.3 17.9 4.9 16.1 4.1 14.1 1.7 14.0 1.7 10.0 4.1 9.9 4.9 7.9 3.3 6.1 6.1 3.3 7.9 4.9 9.9 4.1 10.0 1.7 14.0 1.7 14.1 4.1 16.1 4.9 17.9 3.3 20.7 6.1 19.1 7.9 19.9 9.9Z" />
+          <circle cx="12" cy="12" r="3.5" />
+        </svg>
+      </button>
+      <dialog ref={painel} aria-labelledby="titulo-config" onClick={(e) => {
+        if (e.target === e.currentTarget) painel.current?.close();
+      }} className="fixed inset-0 m-auto w-[min(26rem,92vw)] rounded-2xl bg-white text-stone-900 shadow-xl backdrop:bg-stone-950/30">
+        <div className="p-6">
+          <header className="flex items-center justify-between border-b border-stone-200 pb-3">
+            <h2 id="titulo-config" className="text-lg font-semibold">Configurações</h2>
+            <button aria-label="Fechar configurações" onClick={() => painel.current?.close()}
+              className="grid size-10 place-items-center rounded-full text-2xl text-stone-500 hover:bg-stone-100">×</button>
+          </header>
+        <label className="mt-4 flex w-full cursor-pointer items-center gap-3  text-sm text-stone-800">
+          <input type="checkbox" role="switch" checked={narracao} aria-label="Ouvir resumo automaticamente" className="peer sr-only"
+            onChange={(e) => configurar(e.target.checked)} />
+          <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full bg-stone-400 p-1 peer-checked:bg-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
+          <span className="font-medium">Ouvir resumo automaticamente
+            <span className="block mt-1 text-sm font-normal text-stone-500">Quando ativada, a leitura envia apenas o resumo ao ElevenLabs. Vale a partir do próximo diagnóstico.</span>
+          </span>
+        </label>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio, perguntas }: {
   pergunta: string; setPergunta: (s: string) => void; enviar: (t?: string, r?: Respostas) => void; erro: string;
   carregando: boolean; fases: Record<number, Evento>; inicio: number; perguntas: Pergunta[];
@@ -501,8 +536,31 @@ export default function Home() {
   const [aba, setAba] = useState<Aba>("Overview");
   const [fluxoChat, setFluxoChat] = useState<PassoChat[][]>([]); // um grupo de passos por pergunta feita no chat
 
+  const salva = useSyncExternalStore(() => () => {}, () => {
+    try { return localStorage.getItem("narracao") === "true"; } catch { return false; }
+  }, () => false);
+  const [preferencia, setNarracao] = useState<boolean>();
+  const narracao = preferencia ?? salva;
+  const [solicitouAudio, setSolicitouAudio] = useState(false);
+  const [voz, setVoz] = useState<{ audio?: string; erro?: string }>({});
+  const consulta = useRef<AbortController | null>(null);
+  useEffect(() => {
+    return () => consulta.current?.abort();
+  }, []);
+
+  function configurar(valor: boolean) {
+    setNarracao(valor);
+    try { localStorage.setItem("narracao", String(valor)); } catch {}
+  }
+
   async function enviar(texto = pergunta, respostas?: Respostas) {
-    if (!texto.trim()) return;
+    if (!texto.trim() || carregando) return;
+    consulta.current?.abort();
+    const controle = new AbortController();
+    consulta.current = controle;
+    setSolicitouAudio(narracao);
+    let recebeuResultado = false;
+    setVoz({});
     setPergunta(texto);
     setCarregando(true);
     setErro("");
@@ -513,7 +571,7 @@ export default function Home() {
     setAba("Overview");
     setInicio(Date.now());
     try {
-      const r = await fetch("/api/diagnose", { method: "POST", body: JSON.stringify({ pergunta: texto, respostas }) });
+      const r = await fetch("/api/diagnose", { method: "POST", body: JSON.stringify({ pergunta: texto, respostas, narracao }), signal: controle.signal });
       if (!r.ok || !r.body) return setErro((await r.json()).erro);
       // Lê o NDJSON linha a linha: eventos de fase chegam ao vivo, o resultado no fim.
       const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -527,28 +585,43 @@ export default function Home() {
         const linhas = buf.split("\n");
         buf = linhas.pop()!;
         for (const l of linhas.filter(Boolean)) {
-          stream.push({ t: Date.now() - t0, linha: l });
+          if (controle.signal.aborted) return;
           const ev = JSON.parse(l);
+          if (ev.tipo === "narracao") {
+            setVoz(ev);
+            continue;
+          }
+          stream.push({ t: Date.now() - t0, linha: l });
           if (ev.tipo === "fase") setFases((f) => ({ ...f, [ev.fase]: ev }));
-          else if (ev.tipo === "resultado") setRes({ ...ev, stream });
+          else if (ev.tipo === "resultado") {
+            recebeuResultado = true;
+            setRes({ ...ev, stream });
+            setCarregando(false);
+          }
           else if (ev.tipo === "perguntas") setPerguntas(ev.perguntas);
           else if (ev.tipo === "erro") setErro(ev.erro);
         }
       }
     } catch {
-      setErro("Falha de conexão com o servidor.");
+      if (!controle.signal.aborted && !recebeuResultado) setErro("Falha de conexão com o servidor.");
     } finally {
-      setCarregando(false);
+      if (!controle.signal.aborted) {
+        setCarregando(false);
+        if (recebeuResultado && narracao)
+          setVoz((v) => v.audio || v.erro ? v : { erro: "Narração indisponível." });
+      }
     }
   }
 
+  const configuracoes = <Configuracoes narracao={narracao} configurar={configurar} />;
   if (carregando || !res)
-    return <main><Inicio perguntas={perguntas} pergunta={pergunta} setPergunta={(s) => { setPergunta(s); setPerguntas([]); }} enviar={enviar} erro={erro} carregando={carregando} fases={fases} inicio={inicio} /></main>;
+    return <main>{configuracoes}<Inicio perguntas={perguntas} pergunta={pergunta} setPergunta={(s) => { setPergunta(s); setPerguntas([]); }} enviar={enviar} erro={erro} carregando={carregando} fases={fases} inicio={inicio} /></main>;
 
   const alertas = res.causas.filter((c) => c.alerta);
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      {configuracoes}
+      <header className="flex flex-wrap items-start justify-between gap-4 pr-14">
         <div className="flex min-w-0 items-center gap-4">
           <Mascote humor={alertas.length ? "alerta" : "neutro"} className="h-20 w-auto shrink-0" />
           <div className="min-w-0">
@@ -556,11 +629,22 @@ export default function Home() {
           <h1 className="mt-1 text-xl font-semibold">“{pergunta}”</h1>
           </div>
         </div>
-        <button onClick={() => { setRes(null); setPergunta(""); setFases({}); setFluxoChat([]); }}
+        <button onClick={() => { consulta.current?.abort(); setVoz({}); setRes(null); setPergunta(""); setFases({}); setFluxoChat([]); }}
           className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:border-stone-800">
           Novo diagnóstico
         </button>
       </header>
+
+      {narracao && solicitouAudio && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-stone-600">
+          {voz.audio ? (
+            <>
+              <span className="font-medium">Resumo em áudio</span>
+              <audio className="h-10 max-w-full" aria-label="Ouvir resumo" controls autoPlay src={`data:audio/mpeg;base64,${voz.audio}`} />
+            </>
+          ) : <span role="status">{voz.erro || "Preparando narração do resumo…"}</span>}
+        </div>
+      )}
 
       {alertas.map((c) => (
         <div key={c.id} role="alert" className="mt-4 rounded-xl border-2 border-red-600 bg-red-50 p-4 font-medium text-red-900">
