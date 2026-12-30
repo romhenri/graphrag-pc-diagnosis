@@ -186,7 +186,7 @@ function Configuracoes({ vozAtiva, alterarVoz, mocked, mudarModo, narracao, conf
             onChange={(e) => mudarModo(e.target.checked)} />
           <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full bg-stone-400 p-1 peer-checked:bg-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
           <span className="font-medium">Modo Mocked
-            <span className="block mt-1 text-sm font-normal text-stone-500">Usa seis respostas locais, sem chat ou narração. A mudança vale para o próximo diagnóstico.</span>
+            <span className="block mt-1 text-sm font-normal text-stone-500">Usa seis respostas locais, com áudio pré-gravado e sem chat. A mudança vale para o próximo diagnóstico.</span>
           </span>
         </label>
         <label className="mt-4 flex w-full cursor-pointer items-center gap-3  text-sm text-stone-800">
@@ -194,16 +194,16 @@ function Configuracoes({ vozAtiva, alterarVoz, mocked, mudarModo, narracao, conf
             onChange={(e) => alterarVoz(e.target.checked)} />
           <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full bg-stone-400 p-1 peer-checked:bg-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
           <span className="font-medium">Recursos de voz
-            <span className="block mt-1 text-sm font-normal text-stone-500">Desative para ocultar o microfone e o player do resumo.</span>
+            <span className="block mt-1 text-sm font-normal text-stone-500">Desative para ocultar o microfone, o player do resumo e o modo de voz do Mouseilton.</span>
           </span>
         </label>
-        {vozAtiva && !mocked && (
+        {vozAtiva && (
         <label className="mt-4 flex w-full cursor-pointer items-center gap-3  text-sm text-stone-800">
           <input type="checkbox" role="switch" checked={narracao} aria-label="Ouvir resumo automaticamente" className="peer sr-only"
             onChange={(e) => configurar(e.target.checked)} />
           <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full bg-stone-400 p-1 peer-checked:bg-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
           <span className="font-medium">Ouvir resumo automaticamente
-            <span className="block mt-1 text-sm font-normal text-stone-500">Quando ativada, a leitura envia apenas o resumo ao ElevenLabs. Vale a partir do próximo diagnóstico.</span>
+            <span className="block mt-1 text-sm font-normal text-stone-500">{"No modo Mocked, usa áudios locais sem consumir créditos. Nos demais diagnósticos, envia o resumo ao ElevenLabs."}</span>
           </span>
         </label>
         )}
@@ -571,7 +571,7 @@ export default function Home() {
   const narracao = vozAtiva && (preferencia ?? salva);
   const playerResumo = useRef<HTMLAudioElement>(null);
   const [solicitouAudio, setSolicitouAudio] = useState(false);
-  const [voz, setVoz] = useState<{ audio?: string; erro?: string }>({});
+  const [voz, setVoz] = useState<{ audio?: string; local?: string; erro?: string }>({});
   const consulta = useRef<AbortController | null>(null);
   useEffect(() => {
     return () => consulta.current?.abort();
@@ -598,7 +598,7 @@ export default function Home() {
     consulta.current?.abort();
     const controle = new AbortController();
     consulta.current = controle;
-    setSolicitouAudio(!mocked && narracao);
+    setSolicitouAudio(narracao);
     let recebeuResultado = false;
     setVoz({});
     setPergunta(texto);
@@ -619,8 +619,9 @@ export default function Home() {
         }
         const resposta = await fetch("/api/mocked", { signal: controle.signal });
         if (!resposta.ok) throw new Error();
-        const exemplos: Record<string, Resultado> = await resposta.json();
+        const exemplos: Record<string, Resultado & { audioLocal: string }> = await resposta.json();
         if (!exemplos[exemplo]) throw new Error();
+        if (narracao) setVoz({ local: exemplos[exemplo].audioLocal });
         setRes(exemplos[exemplo]);
         return;
       }
@@ -691,9 +692,9 @@ export default function Home() {
 
       {narracao && solicitouAudio && (
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-stone-600">
-          {voz.audio ? (
+          {voz.local || voz.audio ? (
             <AudioResumo player={playerResumo} automatico={aba !== "Chat"}
-              src={`data:audio/mpeg;base64,${voz.audio}`}
+              src={voz.local ?? `data:audio/mpeg;base64,${voz.audio}`}
               falhou={() => setVoz({ erro: "Não foi possível reproduzir o áudio do resumo." })} />
           ) : <span role="status">{voz.erro || "Preparando narração do resumo…"}</span>}
         </div>

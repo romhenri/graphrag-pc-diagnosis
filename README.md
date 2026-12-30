@@ -25,6 +25,8 @@ Na engrenagem, desligue **Recursos de voz** para interromper a escuta e a reprod
 
 ### Narração opcional
 
+No modo Mocked, os seis resumos usam gravações locais em `public/resumos` (Will, ElevenLabs Multilingual v2, em português). A reprodução não consome créditos. Ao editar os textos, execute `npx tsx scripts/audio-exemplos.ts` com a chave configurada para gerar apenas os arquivos ausentes. A geração consome créditos. O nome de cada gravação depende do texto, da voz e dos parâmetros de síntese.
+
 Para diagnósticos dinâmicos, defina `ELEVENLABS_API_KEY` no `.env` do servidor e reinicie a aplicação. Para trocar a voz, defina `ELEVENLABS_VOICE_ID`. Abra Configurações pela engrenagem no canto superior direito e ative “Ouvir resumo automaticamente”. A preferência fica salva no navegador e começa desativada. Cada diagnóstico dinâmico com leitura ativa envia apenas o resumo ao ElevenLabs e pode consumir créditos. Se o navegador bloquear a reprodução automática, use o player acima das abas.
 
 ## Usage example

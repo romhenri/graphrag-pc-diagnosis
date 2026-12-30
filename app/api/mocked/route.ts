@@ -1,3 +1,4 @@
+import { audioExemplo } from "@/lib/audio-exemplos";
 import { csv } from "@/lib/csv";
 import { EXEMPLOS } from "@/lib/exemplos";
 import { porComponente } from "@/lib/graphrag";
@@ -111,5 +112,5 @@ export function GET() {
     };
   }
 
-  return Response.json(Object.fromEntries(casos.map((caso, i) => [EXEMPLOS[i], montar(caso)])));
+  return Response.json(Object.fromEntries(casos.map((caso, i) => [EXEMPLOS[i], { ...montar(caso), audioLocal: audioExemplo(caso.resumo) }])));
 }
