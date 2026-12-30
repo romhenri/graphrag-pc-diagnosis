@@ -1,6 +1,8 @@
 "use client";
 // Abas extras do resultado: Grafo (subgrafo acionado), Soluções (tabela ordenável) e Arquitetura (componentes + fluxo real).
-import { useState } from "react";
+import { linhas } from "@/lib/linhas";
+import { useVozChat } from "./voz-chat";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Causa } from "@/lib/graphrag";
 import { COMPONENTES, calor } from "./pc";
 import { CUSTO, DIFIC, Card, Chip, Codigo, pct, type PassoChat, type Resultado } from "./ui";
@@ -163,7 +165,7 @@ const NOS: Record<string, { x: number; y: number; titulo: string; sub: string; o
   pipeline: { x: 550, y: 180, titulo: "Pipeline GraphRAG", sub: "lib/graphrag.ts" },
   llm: { x: 800, y: 70, titulo: "LLM", sub: "OpenRouter" },
   memgraph: { x: 800, y: 290, titulo: "Knowledge Graph", sub: "Memgraph · Bolt :7687" },
-  chatapi: { x: 320, y: 400, titulo: "API do chat", sub: "/api/chat (JSON)" },
+  chatapi: { x: 320, y: 400, titulo: "API do chat", sub: "/api/chat (NDJSON)" },
   llmchat: { x: 100, y: 400, titulo: "LLM do chat", sub: "OpenRouter" },
   dados: { x: 550, y: 510, titulo: "Base curada", sub: "data/*.csv → load.ts", offline: true },
   lab: { x: 800, y: 510, titulo: "Memgraph Lab", sub: "localhost:3001", offline: true },
@@ -304,7 +306,7 @@ export function Arquitetura({ res, fluxoChat }: { res: Resultado; fluxoChat: Pas
 /* ───────────── Chat: conversa com o mascote (Mouseilton, o rato robô) sobre este diagnóstico ───────────── */
 type Msg = { role: "user" | "assistant"; content: string };
 
-export function Chat({ res, pergunta, onFluxo }: { res: Resultado; pergunta: string; onFluxo: (f: PassoChat[]) => void }) {
+export function Chat({ res, pergunta, onFluxo, vozAtiva, visivel, playerResumo }: { vozAtiva: boolean; visivel: boolean; playerResumo: RefObject<HTMLAudioElement | null>; res: Resultado; pergunta: string; onFluxo: (f: PassoChat[]) => void }) {
   const top = res.causas[0];
   const inicial: Msg = {
     role: "assistant",
@@ -314,65 +316,131 @@ export function Chat({ res, pergunta, onFluxo }: { res: Resultado; pergunta: str
   };
   const [msgs, setMsgs] = useState<Msg[]>([inicial]);
   const [texto, setTexto] = useState("");
-  const [pensando, setPensando] = useState(false);
+  const [etapa, setEtapa] = useState<"aguardando" | "escrevendo" | "audio" | null>(null);
+  const enviando = etapa !== null;
+  const envio = useRef<AbortController | null>(null);
+  const campo = useRef<HTMLFormElement>(null);
+  const acompanhar = useRef(true);
+  useEffect(() => {
+    const aoRolar = () => {
+      if (campo.current?.offsetHeight) acompanhar.current = campo.current.getBoundingClientRect().bottom <= window.innerHeight + 80;
+    };
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", aoRolar);
+      envio.current?.abort();
+    };
+  }, []);
+  useEffect(() => {
+    if (visivel && acompanhar.current && msgs.length > 1)
+      campo.current?.scrollIntoView({ block: "nearest" });
+  }, [msgs, visivel, etapa]);
   const [erro, setErro] = useState("");
-  async function enviar(t = texto) {
-    if (!t.trim() || pensando) return;
+  const voz = useVozChat(vozAtiva && visivel, playerResumo, enviar, setErro);
+  async function enviar(t = texto, signal?: AbortSignal, audio?: (pcm?: string) => void) {
+    if (!t.trim() || envio.current || enviando) return;
+    acompanhar.current = true;
+    const controle = new AbortController();
+    envio.current = controle;
+    const cancelar = signal ? AbortSignal.any([signal, controle.signal]) : controle.signal;
     const nova = [...msgs, { role: "user" as const, content: t.trim() }];
     setMsgs(nova);
-    setTexto("");
+    if (!signal) setTexto("");
     setErro("");
-    setPensando(true);
+    setEtapa("aguardando");
     try {
       const r = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", signal: cancelar,
+        headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
         // A saudação inicial é local; o servidor só recebe a conversa a partir da 1ª pergunta.
-        body: JSON.stringify({ pergunta, sintomas: res.sintomas.map((s) => s.id), respostas: res.respostas, mensagens: nova.slice(1).slice(-30) }),
+        body: JSON.stringify({ pergunta, voz: !!signal, sintomas: res.sintomas.map((s) => s.id), respostas: res.respostas, mensagens: nova.slice(1).slice(-30) }),
       });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.erro);
-      setMsgs((m) => [...m, { role: "assistant", content: j.resposta }]);
-      onFluxo(j.fluxo);
+      if (!r.ok) throw new Error((await r.json()).erro);
+      if (!r.body) throw new Error("Resposta vazia do servidor.");
+      let resposta = "";
+      let completo = false;
+      for await (const linha of linhas(r.body)) {
+        if (cancelar.aborted) return;
+        const evento = JSON.parse(linha);
+        if (evento.erro) throw new Error(evento.erro);
+        if (evento.delta) {
+          if (!resposta) {
+            setEtapa("escrevendo");
+            audio?.();
+          }
+          resposta += evento.delta;
+          setMsgs([...nova, { role: "assistant", content: resposta }]);
+        }
+        if (evento.pcm) audio?.(evento.pcm);
+        if (evento.fluxo) {
+          completo = true;
+          if (signal) setEtapa("audio");
+          onFluxo(evento.fluxo);
+        }
+      }
+      if (!completo) throw new Error("A transmissão foi interrompida.");
+      return true;
     } catch (e) {
-      setErro(e instanceof Error && e.message ? e.message : "Falha de conexão com o servidor.");
+      if (!cancelar.aborted) setErro(e instanceof Error && e.message ? e.message : "Falha de conexão com o servidor.");
     } finally {
-      setPensando(false);
+      envio.current = null;
+      setEtapa(null);
     }
   }
 
   return (
     <Card className="flex flex-col">
-      <div className="mb-6 flex items-center gap-3 border-b border-stone-100 pb-4">
+      <div className="mb-6 flex flex-wrap items-center gap-3 border-b border-stone-100 pb-4">
         {/* Versão favicon do mascote: o desenho completo já aparece no cabeçalho da página */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon.svg" alt="" width={40} height={40} className={`shrink-0 ${pensando ? "piscar" : ""}`} />
-        <div>
+        <img src="/icon.svg" alt="" width={40} height={40} className="shrink-0" />
+        <div className="min-w-36 flex-1">
           <p className="font-semibold">Mouseilton</p>
           <p className="text-xs text-stone-500">Responde com o subgrafo desta consulta ({res.causas.map((c) => c.id).join(", ") || "vazio"}) + conhecimento próprio</p>
         </div>
+        {vozAtiva && <button type="button" aria-label="Modo de voz" aria-pressed={voz.ativo} onClick={voz.alternar}
+          disabled={enviando && !voz.ativo} title={voz.ativo ? "Encerrar modo de voz" : "Conversar por voz com o Mouseilton"}
+          className={`flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium disabled:opacity-50 ${voz.ativo ? "bg-emerald-800 text-white" : "bg-stone-100 text-stone-800 hover:bg-stone-200"}`}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none">
+            {voz.ativo ? <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" /> : <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4" />}
+          </svg>
+          <span role="status">{voz.fase || "Modo de voz"}</span>
+        </button>}
       </div>
 
-      <div className="flex flex-col gap-5" aria-live="polite">
+      <div className="flex flex-col gap-5" aria-live="polite" aria-busy={etapa === "escrevendo"}>
         {msgs.map((m, i) =>
           m.role === "assistant" ? (
             <p key={i} className="whitespace-pre-wrap text-[15px] leading-relaxed text-stone-800">
               {/* O modelo às vezes usa **negrito** mesmo instruído a não usar: renderiza em vez de mostrar os asteriscos */}
               {m.content.split(/\*\*(.+?)\*\*/g).map((t, k) => (k % 2 ? <strong key={k}>{t}</strong> : t))}
+              {etapa === "escrevendo" && i === msgs.length - 1 && <span aria-hidden="true" className="ml-1 inline-block h-4 w-0.5 align-middle bg-emerald-700" />}
             </p>
           ) : (
             <p key={i} className="ml-auto max-w-[80%] whitespace-pre-wrap rounded-3xl bg-stone-200/70 px-4 py-2.5 text-[15px] leading-relaxed">{m.content}</p>
           ))}
-        {pensando && <p className="piscar text-sm text-stone-500">Consultando o grafo…</p>}
+        {etapa === "aguardando" && (
+          <div role="status" className="flex min-h-6 items-center gap-2 text-sm text-stone-500">
+            <span aria-hidden="true" className="flex gap-1">
+              {[0, 1, 2].map((n) => <span key={n} className="size-1.5 rounded-full bg-emerald-700 motion-safe:animate-bounce" style={{ animationDelay: `${n * 120}ms` }} />)}
+            </span>
+            Preparando resposta…
+          </div>
+        )}
         {erro && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{erro}</p>}
       </div>
 
-      <form onSubmit={(e) => { e.preventDefault(); enviar(); }}
+      <form ref={campo} onSubmit={(e) => { e.preventDefault(); enviar(); }}
         className="mt-8 flex items-center gap-2 rounded-3xl border border-stone-300 bg-white py-2 pl-5 pr-2 focus-within:border-stone-500">
-        <input value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={2000} aria-label="Pergunta para o Mouseilton"
-          placeholder="Pergunte sobre as causas, testes ou soluções" className="flex-1 bg-transparent text-[15px] outline-none" />
-        <button type="submit" disabled={pensando || !texto.trim()} aria-label="Enviar"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-900 text-white disabled:bg-stone-300">↑</button>
+        <input disabled={voz.ativo} value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={2000} aria-label="Pergunta para o Mouseilton"
+          placeholder="Pergunte sobre as causas, testes ou soluções" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+        {enviando && !voz.ativo ? (
+          <button type="button" key="parar" onClick={() => envio.current?.abort()} aria-label="Parar resposta" title="Parar resposta"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-stone-900">
+            <span className="size-3 rounded-sm bg-white" />
+          </button>
+        ) : <button type="submit" disabled={voz.ativo || !texto.trim()} aria-label="Enviar"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-900 text-white disabled:bg-stone-300">↑</button>}
       </form>
     </Card>
   );

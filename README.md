@@ -21,13 +21,21 @@ npm run dev                   # http://localhost:3000
 
 ## Recursos de voz
 
-Na engrenagem, desligue **Recursos de voz** para interromper a escuta e a reprodução e ocultar o microfone e o player. A escolha fica salva neste navegador. Ao reativar, a preferência de leitura automática é mantida.
+Na engrenagem, desligue **Recursos de voz** para interromper a escuta e a reprodução e ocultar o microfone, o player e o botão de voz do chat. A escolha fica salva neste navegador. Ao reativar, a preferência de leitura automática é mantida.
 
 ### Narração opcional
 
 No modo Mocked, os seis resumos usam gravações locais em `public/resumos` (Will, ElevenLabs Multilingual v2, em português). A reprodução não consome créditos. Ao editar os textos, execute `npx tsx scripts/audio-exemplos.ts` com a chave configurada para gerar apenas os arquivos ausentes. A geração consome créditos. O nome de cada gravação depende do texto, da voz e dos parâmetros de síntese.
 
 Para diagnósticos dinâmicos, defina `ELEVENLABS_API_KEY` no `.env` do servidor e reinicie a aplicação. Para trocar a voz, defina `ELEVENLABS_VOICE_ID`. Abra Configurações pela engrenagem no canto superior direito e ative “Ouvir resumo automaticamente”. A preferência fica salva no navegador e começa desativada. Cada diagnóstico dinâmico com leitura ativa envia apenas o resumo ao ElevenLabs e pode consumir créditos. Se o navegador bloquear a reprodução automática, use o player acima das abas.
+
+### Conversa por voz com o Mouseilton
+
+As respostas digitadas aparecem à medida que o modelo escreve. Use o botão quadrado para interromper uma resposta. Com GPT-5 mini, o chat usa esforço de raciocínio mínimo para reduzir a espera.
+
+Na aba Chat, clique em **Modo de voz** e permita o acesso ao microfone. O navegador reconhece sua fala em português e envia a pergunta ao chat quando você termina de falar. O texto aparece aos poucos. Cada frase ou trecho longo com pausa segue para o ElevenLabs Flash v2.5 e o navegador toca os trechos de áudio em ordem, conforme chegam. O microfone volta a ouvir depois da reprodução. Clique no mesmo botão para encerrar. Trocar de aba ou ocultar a página também encerra a escuta.
+
+O modo de voz usa a mesma chave e voz do resumo, mas funciona mesmo com a leitura do resumo desativada. Cada resposta falada pode consumir créditos. Use um navegador com suporte a reconhecimento de voz, como o Chrome, em localhost ou HTTPS.
 
 ## Usage example
 

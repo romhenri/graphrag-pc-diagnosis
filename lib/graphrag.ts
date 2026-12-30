@@ -1,3 +1,4 @@
+import { linhas } from "./linhas";
 // GraphRAG em 3 etapas: (1) LLM mapeia texto -> sintomas do grafo,
 // (2) Cypher percorre o grafo e ranqueia causas, (3) LLM sintetiza só a partir do subgrafo.
 import neo4j from "neo4j-driver";
@@ -37,16 +38,39 @@ export type Mensagens = { role: string; content: string }[];
 // Requisição e resposta HTTP cruas de uma chamada ao LLM (para o debug da aba Arquitetura). A chave nunca entra aqui.
 export type Http = { requisicao: object; resposta: object; ms: number };
 
-export async function llm(messages: Mensagens, json = false, dbg?: (h: Http) => void, modelo?: string): Promise<string> {
+export async function llm(messages: Mensagens, json = false, dbg?: (h: Http) => void, modelo?: string, stream?: { signal: AbortSignal; texto: (delta: string) => void }): Promise<string> {
   // Modelo lido a cada chamada: o eval de modelos troca a variável em tempo de execução.
-  const corpo = { model: modelo ?? process.env.OPENROUTER_MODEL ?? MODELO, messages, temperature: PARAMETROS.temperatura, ...(json && { response_format: { type: "json_object" } }) };
+  const corpo = { model: modelo ?? process.env.OPENROUTER_MODEL ?? MODELO, messages,
+    ...(stream && { stream: true }),
+    ...(stream && modelo === "openai/gpt-5-mini" && { reasoning: { effort: "minimal" } }),
+    temperature: PARAMETROS.temperatura, ...(json && { response_format: { type: "json_object" } }) };
   const t0 = Date.now();
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(corpo),
+    body: JSON.stringify(corpo), signal: stream?.signal,
   });
   if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
+  if (stream && res.body) {
+    let texto = "";
+    for await (const linha of linhas(res.body)) {
+      if (!linha.startsWith("data:")) continue;
+      const payload = linha.slice(5).trim();
+      if (payload === "[DONE]") {
+        if (!texto.trim()) throw new Error("Resposta vazia");
+        dbg?.({ requisicao: corpo, resposta: { texto }, ms: Date.now() - t0 });
+        return texto;
+      }
+      const evento = JSON.parse(payload);
+      if (evento.error) throw new Error("Falha no stream do OpenRouter");
+      const parte = evento.choices?.[0]?.delta?.content;
+      if (parte) {
+        texto += parte;
+        stream.texto(parte);
+      }
+    }
+    throw new Error("Resposta incompleta");
+  }
   const data = await res.json();
   dbg?.({ requisicao: corpo, resposta: data, ms: Date.now() - t0 });
   return data.choices[0].message.content;

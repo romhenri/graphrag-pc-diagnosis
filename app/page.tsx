@@ -5,6 +5,7 @@ import type { Pergunta, Resposta, Respostas } from "@/lib/perguntas";
 import { COMPONENTES, Pc, calor } from "./pc";
 import { CUSTO, DIFIC, Card, CausaChip, Chip, Codigo, pct, seg, type PassoChat, type Resultado } from "./ui";
 import { Arquitetura, Chat, Grafo, Solucoes } from "./abas";
+import { Reconhecedor } from "./reconhecedor";
 import { Mascote } from "./mascote";
 
 import { EXEMPLOS, reconhecerExemplo } from "@/lib/exemplos";
@@ -28,12 +29,6 @@ type Aba = (typeof ABAS)[number]["nome"];
 
 /* ───────────── 1. Entrada (estilo ChatGPT) ───────────── */
 // Ditado pelo reconhecimento de voz do próprio navegador (Web Speech API); sem suporte, o botão não aparece.
-type Reconhecedor = {
-  lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void;
-  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void;
-};
-type ComReconhecedor = { SpeechRecognition?: new () => Reconhecedor; webkitSpeechRecognition?: new () => Reconhecedor };
-const Reconhecedor = () => (window as unknown as ComReconhecedor).SpeechRecognition ?? (window as unknown as ComReconhecedor).webkitSpeechRecognition;
 const QUIETO = [0.35, 0.5, 0.5, 0.35]; // altura máxima das barras (0 a 1) enquanto ouve sem texto novo
 
 function Microfone({ texto, setTexto, desabilitado }: { texto: string; setTexto: (s: string) => void; desabilitado: boolean }) {
@@ -44,7 +39,7 @@ function Microfone({ texto, setTexto, desabilitado }: { texto: string; setTexto:
   const rec = useRef<Reconhecedor | null>(null);
   const calma = useRef<ReturnType<typeof setTimeout>>(undefined);
   const tamanho = useRef(0); // tamanho do último texto reconhecido, para medir quanto chegou de novo
-  useEffect(() => () => { rec.current?.stop(); clearTimeout(calma.current); }, []);
+  useEffect(() => () => { rec.current?.abort(); clearTimeout(calma.current); }, []);
   if (!suportado) return null;
 
   function alternar() {
@@ -728,7 +723,7 @@ export default function Home() {
         {aba === "Soluções" && <Solucoes res={res} />}
         {aba === "Arquitetura" && <Arquitetura res={res} fluxoChat={fluxoChat} />}
         {/* Escondido em vez de desmontado: a conversa continua ao trocar de aba */}
-        {!simulado && <div hidden={aba !== "Chat"}><Chat res={res} pergunta={pergunta} onFluxo={(f) => setFluxoChat((g) => [...g, f])} /></div>}
+        {!simulado && <div hidden={aba !== "Chat"}><Chat vozAtiva={vozAtiva} visivel={aba === "Chat"} playerResumo={playerResumo} res={res} pergunta={pergunta} onFluxo={(f) => setFluxoChat((g) => [...g, f])} /></div>}
       </div>
     </main>
   );
