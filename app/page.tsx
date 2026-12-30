@@ -14,6 +14,7 @@ const EXEMPLOS = [
   "Depois da atualização do Windows fica em loop de reparo automático",
   "Computador muito lento, disco sempre em 100% no gerenciador de tarefas",
 ];
+
 const FASES = [
   { n: 1, titulo: "Mapear relato para sintomas", tipo: "LLM" },
   { n: 2, titulo: "Percorrer o grafo", tipo: "Memgraph" },
@@ -132,7 +133,40 @@ function Perguntas({ perguntas, responder }: { perguntas: Pergunta[]; responder:
 }
 
 // Mesma base antes e durante o processamento: o input fica parado e o thinking aparece embaixo dele.
-function Configuracoes({ narracao, configurar }: { narracao: boolean; configurar: (valor: boolean) => void }) {
+function AudioResumo({ player, src, automatico, falhou }: {
+  player: React.RefObject<HTMLAudioElement | null>; src: string; automatico: boolean; falhou: () => void;
+}) {
+  const [tocando, setTocando] = useState(false);
+  const acao = tocando ? "Pausar resumo" : "Reproduzir resumo";
+  const estilo = "grid size-10 place-items-center rounded-full border border-stone-200 bg-white text-stone-800 hover:bg-stone-100 focus-visible:ring-2";
+  function tocar(audio: HTMLAudioElement | null, reiniciar: boolean) {
+    if (!audio) return;
+    if (reiniciar) audio.currentTime = 0;
+    else if (!audio.paused) return audio.pause();
+    void audio.play().catch((e) => { if (e.name !== "AbortError") falhou(); });
+  }
+  return (
+    <div role="group" aria-label="Resumo em áudio" className="flex items-center gap-2">
+      <svg aria-hidden="true" className="mr-1 text-stone-500" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <path strokeLinejoin="round" d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14" />
+      </svg>
+      <audio hidden ref={player} src={src} autoPlay={automatico} onError={falhou}
+        onPlay={() => setTocando(true)} onPause={() => setTocando(false)} onEnded={() => setTocando(false)} />
+      <button type="button" className={estilo} aria-label={acao} title={acao} onClick={() => tocar(player.current, false)}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d={tocando ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 3v18l15-9z"} />
+        </svg>
+      </button>
+      <button type="button" className={estilo} aria-label="Reiniciar resumo" title="Reiniciar resumo" onClick={() => tocar(player.current, true)}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+function Configuracoes({ vozAtiva, alterarVoz, narracao, configurar }: { vozAtiva: boolean; alterarVoz: (v: boolean) => void; narracao: boolean; configurar: (valor: boolean) => void }) {
   const painel = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -154,6 +188,15 @@ function Configuracoes({ narracao, configurar }: { narracao: boolean; configurar
               className="grid size-10 place-items-center rounded-full text-2xl text-stone-500 hover:bg-stone-100">×</button>
           </header>
         <label className="mt-4 flex w-full cursor-pointer items-center gap-3  text-sm text-stone-800">
+          <input type="checkbox" role="switch" checked={vozAtiva} aria-label="Recursos de voz" className="peer sr-only"
+            onChange={(e) => alterarVoz(e.target.checked)} />
+          <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full bg-stone-400 p-1 peer-checked:bg-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
+          <span className="font-medium">Recursos de voz
+            <span className="block mt-1 text-sm font-normal text-stone-500">Desative para ocultar o microfone e o player do resumo.</span>
+          </span>
+        </label>
+        {vozAtiva && (
+        <label className="mt-4 flex w-full cursor-pointer items-center gap-3  text-sm text-stone-800">
           <input type="checkbox" role="switch" checked={narracao} aria-label="Ouvir resumo automaticamente" className="peer sr-only"
             onChange={(e) => configurar(e.target.checked)} />
           <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full bg-stone-400 p-1 peer-checked:bg-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
@@ -161,14 +204,15 @@ function Configuracoes({ narracao, configurar }: { narracao: boolean; configurar
             <span className="block mt-1 text-sm font-normal text-stone-500">Quando ativada, a leitura envia apenas o resumo ao ElevenLabs. Vale a partir do próximo diagnóstico.</span>
           </span>
         </label>
+        )}
         </div>
       </dialog>
     </>
   );
 }
 
-function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio, perguntas }: {
-  pergunta: string; setPergunta: (s: string) => void; enviar: (t?: string, r?: Respostas) => void; erro: string;
+function Inicio({ vozAtiva, pergunta, setPergunta, enviar, erro, carregando, fases, inicio, perguntas }: {
+  vozAtiva: boolean; pergunta: string; setPergunta: (s: string) => void; enviar: (t?: string, r?: Respostas) => void; erro: string;
   carregando: boolean; fases: Record<number, Evento>; inicio: number; perguntas: Pergunta[];
 }) {
   return (
@@ -189,7 +233,7 @@ function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio
           placeholder="Descreva o defeito com suas palavras…"
           className="max-h-48 flex-1 resize-none bg-transparent py-2 text-base outline-none"
         />
-        <Microfone texto={pergunta} setTexto={setPergunta} desabilitado={carregando} />
+        {vozAtiva && <Microfone texto={pergunta} setTexto={setPergunta} desabilitado={carregando} />}
         <button aria-label="Diagnosticar" disabled={carregando || !pergunta.trim()}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-900 text-white disabled:bg-stone-300">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -201,7 +245,7 @@ function Inicio({ pergunta, setPergunta, enviar, erro, carregando, fases, inicio
       <div className="mt-4 grid w-full max-w-3xl gap-2 sm:grid-cols-2">
         {EXEMPLOS.map((ex) => (
           <button type="button" key={ex} onClick={() => enviar(ex)} title={ex}
-            className="truncate rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-left text-sm text-stone-600 hover:border-stone-400 hover:text-stone-900">
+            className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-left text-sm text-stone-600 hover:border-stone-400 hover:text-stone-900">
             {ex}
           </button>
         ))}
@@ -505,13 +549,30 @@ export default function Home() {
     try { return localStorage.getItem("narracao") === "true"; } catch { return false; }
   }, () => false);
   const [preferencia, setNarracao] = useState<boolean>();
-  const narracao = preferencia ?? salva;
+  const vozSalva = useSyncExternalStore(() => () => {}, () => {
+    try { return localStorage.getItem("recursosDeVoz") !== "false"; } catch { return true; }
+  }, () => false);
+  const [vozLocal, setVozLocal] = useState<boolean>();
+  const vozAtiva = vozLocal ?? vozSalva;
+  const narracao = vozAtiva && (preferencia ?? salva);
+  const playerResumo = useRef<HTMLAudioElement>(null);
   const [solicitouAudio, setSolicitouAudio] = useState(false);
   const [voz, setVoz] = useState<{ audio?: string; erro?: string }>({});
   const consulta = useRef<AbortController | null>(null);
   useEffect(() => {
     return () => consulta.current?.abort();
   }, []);
+
+  function alterarVoz(valor: boolean) {
+    setVozLocal(valor);
+    try { localStorage.setItem("recursosDeVoz", String(valor)); } catch {}
+    if (!valor) {
+      playerResumo.current?.pause();
+      setSolicitouAudio(false);
+      if (res && solicitouAudio) consulta.current?.abort();
+      setVoz({});
+    }
+  }
 
   function configurar(valor: boolean) {
     setNarracao(valor);
@@ -578,9 +639,9 @@ export default function Home() {
     }
   }
 
-  const configuracoes = <Configuracoes narracao={narracao} configurar={configurar} />;
+  const configuracoes = <Configuracoes vozAtiva={vozAtiva} alterarVoz={alterarVoz} narracao={narracao} configurar={configurar} />;
   if (carregando || !res)
-    return <main>{configuracoes}<Inicio perguntas={perguntas} pergunta={pergunta} setPergunta={(s) => { setPergunta(s); setPerguntas([]); }} enviar={enviar} erro={erro} carregando={carregando} fases={fases} inicio={inicio} /></main>;
+    return <main>{configuracoes}<Inicio vozAtiva={vozAtiva} perguntas={perguntas} pergunta={pergunta} setPergunta={(s) => { setPergunta(s); setPerguntas([]); }} enviar={enviar} erro={erro} carregando={carregando} fases={fases} inicio={inicio} /></main>;
 
   const alertas = res.causas.filter((c) => c.alerta);
   return (
@@ -603,10 +664,9 @@ export default function Home() {
       {narracao && solicitouAudio && (
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-stone-600">
           {voz.audio ? (
-            <>
-              <span className="font-medium">Resumo em áudio</span>
-              <audio className="h-10 max-w-full" aria-label="Ouvir resumo" controls autoPlay src={`data:audio/mpeg;base64,${voz.audio}`} />
-            </>
+            <AudioResumo player={playerResumo} automatico={aba !== "Chat"}
+              src={`data:audio/mpeg;base64,${voz.audio}`}
+              falhou={() => setVoz({ erro: "Não foi possível reproduzir o áudio do resumo." })} />
           ) : <span role="status">{voz.erro || "Preparando narração do resumo…"}</span>}
         </div>
       )}

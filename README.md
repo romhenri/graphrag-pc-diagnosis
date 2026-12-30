@@ -19,9 +19,13 @@ npm run load                  # reconstrói o grafo a partir de data/*.csv
 npm run dev                   # http://localhost:3000
 ```
 
-## Narração opcional
+## Recursos de voz
 
-Defina `ELEVENLABS_API_KEY` no `.env` do servidor e reinicie a aplicação. Para trocar a voz, defina `ELEVENLABS_VOICE_ID`. Abra Configurações pela engrenagem no canto superior direito e ative “Ouvir resumo automaticamente”. A preferência fica salva no navegador e começa desativada. Cada diagnóstico final com leitura ativa envia apenas o resumo ao ElevenLabs e pode consumir créditos. Se o navegador bloquear a reprodução automática, use o player acima das abas.
+Na engrenagem, desligue **Recursos de voz** para interromper a escuta e a reprodução e ocultar o microfone e o player. A escolha fica salva neste navegador. Ao reativar, a preferência de leitura automática é mantida.
+
+### Narração opcional
+
+Para diagnósticos dinâmicos, defina `ELEVENLABS_API_KEY` no `.env` do servidor e reinicie a aplicação. Para trocar a voz, defina `ELEVENLABS_VOICE_ID`. Abra Configurações pela engrenagem no canto superior direito e ative “Ouvir resumo automaticamente”. A preferência fica salva no navegador e começa desativada. Cada diagnóstico dinâmico com leitura ativa envia apenas o resumo ao ElevenLabs e pode consumir créditos. Se o navegador bloquear a reprodução automática, use o player acima das abas.
 
 ## Usage example
 
