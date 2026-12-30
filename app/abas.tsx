@@ -25,7 +25,7 @@ export function Grafo({ res }: { res: Resultado }) {
   return (
     <Card titulo="Subgrafo acionado">
       <p className="mb-4 text-sm text-stone-600">
-        Os nós e arestas que o percurso Cypher tocou nesta consulta (top {res.causas.length} causas).
+        {res.modelo === "Mocked" ? "Sintomas, causas e componentes deste exemplo." : `Os nós e arestas que o percurso Cypher tocou nesta consulta (top ${res.causas.length} causas).`}
         A espessura e a cor de cada aresta <span className="font-mono">INDICA</span> são proporcionais à probabilidade.
       </p>
       <svg viewBox={`0 0 900 ${altura}`} role="img" aria-label="Subgrafo acionado" className="h-auto w-full">

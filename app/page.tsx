@@ -7,13 +7,7 @@ import { CUSTO, DIFIC, Card, CausaChip, Chip, Codigo, pct, seg, type PassoChat, 
 import { Arquitetura, Chat, Grafo, Solucoes } from "./abas";
 import { Mascote } from "./mascote";
 
-const EXEMPLOS = [
-  "Meu PC liga, as ventoinhas giram, mas não aparece nada no monitor e ele apita",
-  "Notebook esquentando muito e desligando sozinho quando jogo",
-  "A bateria do notebook não carrega e o touchpad está levantando",
-  "Depois da atualização do Windows fica em loop de reparo automático",
-  "Computador muito lento, disco sempre em 100% no gerenciador de tarefas",
-];
+import { EXEMPLOS, reconhecerExemplo } from "@/lib/exemplos";
 
 const FASES = [
   { n: 1, titulo: "Mapear relato para sintomas", tipo: "LLM" },
@@ -166,7 +160,7 @@ function AudioResumo({ player, src, automatico, falhou }: {
   );
 }
 
-function Configuracoes({ vozAtiva, alterarVoz, narracao, configurar }: { vozAtiva: boolean; alterarVoz: (v: boolean) => void; narracao: boolean; configurar: (valor: boolean) => void }) {
+function Configuracoes({ vozAtiva, alterarVoz, mocked, mudarModo, narracao, configurar }: { vozAtiva: boolean; alterarVoz: (v: boolean) => void; mocked: boolean; mudarModo: (v: boolean) => void; narracao: boolean; configurar: (valor: boolean) => void }) {
   const painel = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -188,6 +182,14 @@ function Configuracoes({ vozAtiva, alterarVoz, narracao, configurar }: { vozAtiv
               className="grid size-10 place-items-center rounded-full text-2xl text-stone-500 hover:bg-stone-100">×</button>
           </header>
         <label className="mt-4 flex w-full cursor-pointer items-center gap-3  text-sm text-stone-800">
+          <input type="checkbox" role="switch" checked={mocked} aria-label="Modo Mocked" className="peer sr-only"
+            onChange={(e) => mudarModo(e.target.checked)} />
+          <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full bg-stone-400 p-1 peer-checked:bg-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
+          <span className="font-medium">Modo Mocked
+            <span className="block mt-1 text-sm font-normal text-stone-500">Usa seis respostas locais, sem chat ou narração. A mudança vale para o próximo diagnóstico.</span>
+          </span>
+        </label>
+        <label className="mt-4 flex w-full cursor-pointer items-center gap-3  text-sm text-stone-800">
           <input type="checkbox" role="switch" checked={vozAtiva} aria-label="Recursos de voz" className="peer sr-only"
             onChange={(e) => alterarVoz(e.target.checked)} />
           <span aria-hidden="true" className="flex h-6 w-11 shrink-0 items-center rounded-full bg-stone-400 p-1 peer-checked:bg-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" />
@@ -195,7 +197,7 @@ function Configuracoes({ vozAtiva, alterarVoz, narracao, configurar }: { vozAtiv
             <span className="block mt-1 text-sm font-normal text-stone-500">Desative para ocultar o microfone e o player do resumo.</span>
           </span>
         </label>
-        {vozAtiva && (
+        {vozAtiva && !mocked && (
         <label className="mt-4 flex w-full cursor-pointer items-center gap-3  text-sm text-stone-800">
           <input type="checkbox" role="switch" checked={narracao} aria-label="Ouvir resumo automaticamente" className="peer sr-only"
             onChange={(e) => configurar(e.target.checked)} />
@@ -211,8 +213,8 @@ function Configuracoes({ vozAtiva, alterarVoz, narracao, configurar }: { vozAtiv
   );
 }
 
-function Inicio({ vozAtiva, pergunta, setPergunta, enviar, erro, carregando, fases, inicio, perguntas }: {
-  vozAtiva: boolean; pergunta: string; setPergunta: (s: string) => void; enviar: (t?: string, r?: Respostas) => void; erro: string;
+function Inicio({ vozAtiva, mocked, pergunta, setPergunta, enviar, erro, carregando, fases, inicio, perguntas }: {
+  vozAtiva: boolean; mocked: boolean; pergunta: string; setPergunta: (s: string) => void; enviar: (t?: string, r?: Respostas) => void; erro: string;
   carregando: boolean; fases: Record<number, Evento>; inicio: number; perguntas: Pergunta[];
 }) {
   return (
@@ -252,7 +254,7 @@ function Inicio({ vozAtiva, pergunta, setPergunta, enviar, erro, carregando, fas
       </div>
       )}
       {erro && <p className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-red-800">{erro}</p>}
-      {!carregando && <p className="mt-10 text-xs text-stone-500">Respostas fundamentadas em um grafo de conhecimento (Memgraph) via GraphRAG</p>}
+      {!mocked && !carregando && <p className="mt-10 text-xs text-stone-500">Respostas fundamentadas em um grafo de conhecimento (Memgraph) via GraphRAG</p>}
     </div>
   );
 }
@@ -424,7 +426,7 @@ function Overview({ res, fases }: { res: Resultado; fases: Record<number, Evento
             </div>
           ))}
         </dl>
-        <ul className="mt-3 flex flex-col gap-1 text-sm">
+        {res.modelo !== "Mocked" && <ul className="mt-3 flex flex-col gap-1 text-sm">
           {FASES.map(({ n, titulo, tipo }) => (
             <li key={n} className="flex justify-between gap-2">
               <span>{n}. {titulo} <span className="font-mono text-xs text-stone-500">{tipo}</span></span>
@@ -434,7 +436,7 @@ function Overview({ res, fases }: { res: Resultado; fases: Record<number, Evento
           <li className="flex justify-between border-t border-stone-100 pt-1 font-medium">
             <span>Total</span><span className="font-mono text-xs tabular-nums">{seg(total)}</span>
           </li>
-        </ul>
+        </ul>}
       </Card>
 
       {/* W: causas prováveis, uma por linha */}
@@ -545,6 +547,18 @@ export default function Home() {
   const [aba, setAba] = useState<Aba>("Overview");
   const [fluxoChat, setFluxoChat] = useState<PassoChat[][]>([]); // um grupo de passos por pergunta feita no chat
 
+  const modoSalvo = useSyncExternalStore(() => () => {}, () => {
+    try { return localStorage.getItem("mocked") !== "false"; } catch { return true; }
+  }, () => true);
+  const [modo, setModo] = useState<boolean>();
+  const mocked = modo ?? modoSalvo;
+  function mudarModo(valor: boolean) {
+    setModo(valor);
+    setErro("");
+    setPerguntas([]);
+    try { localStorage.setItem("mocked", String(valor)); } catch {}
+  }
+
   const salva = useSyncExternalStore(() => () => {}, () => {
     try { return localStorage.getItem("narracao") === "true"; } catch { return false; }
   }, () => false);
@@ -584,7 +598,7 @@ export default function Home() {
     consulta.current?.abort();
     const controle = new AbortController();
     consulta.current = controle;
-    setSolicitouAudio(narracao);
+    setSolicitouAudio(!mocked && narracao);
     let recebeuResultado = false;
     setVoz({});
     setPergunta(texto);
@@ -597,6 +611,19 @@ export default function Home() {
     setAba("Overview");
     setInicio(Date.now());
     try {
+      if (mocked) {
+        const exemplo = reconhecerExemplo(texto);
+        if (!exemplo) {
+          setErro("Não consegui identificar o problema. Descreva o sintoma principal e quando ele acontece ou escolha um dos exemplos.");
+          return;
+        }
+        const resposta = await fetch("/api/mocked", { signal: controle.signal });
+        if (!resposta.ok) throw new Error();
+        const exemplos: Record<string, Resultado> = await resposta.json();
+        if (!exemplos[exemplo]) throw new Error();
+        setRes(exemplos[exemplo]);
+        return;
+      }
       const r = await fetch("/api/diagnose", { method: "POST", body: JSON.stringify({ pergunta: texto, respostas, narracao }), signal: controle.signal });
       if (!r.ok || !r.body) return setErro((await r.json()).erro);
       // Lê o NDJSON linha a linha: eventos de fase chegam ao vivo, o resultado no fim.
@@ -639,10 +666,11 @@ export default function Home() {
     }
   }
 
-  const configuracoes = <Configuracoes vozAtiva={vozAtiva} alterarVoz={alterarVoz} narracao={narracao} configurar={configurar} />;
+  const configuracoes = <Configuracoes vozAtiva={vozAtiva} alterarVoz={alterarVoz} mocked={mocked} mudarModo={mudarModo} narracao={narracao} configurar={configurar} />;
   if (carregando || !res)
-    return <main>{configuracoes}<Inicio vozAtiva={vozAtiva} perguntas={perguntas} pergunta={pergunta} setPergunta={(s) => { setPergunta(s); setPerguntas([]); }} enviar={enviar} erro={erro} carregando={carregando} fases={fases} inicio={inicio} /></main>;
+    return <main>{configuracoes}<Inicio vozAtiva={vozAtiva} mocked={mocked} perguntas={perguntas} pergunta={pergunta} setPergunta={(s) => { setPergunta(s); setPerguntas([]); }} enviar={enviar} erro={erro} carregando={carregando} fases={fases} inicio={inicio} /></main>;
 
+  const simulado = res.modelo === "Mocked";
   const alertas = res.causas.filter((c) => c.alerta);
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-8">
@@ -678,7 +706,7 @@ export default function Home() {
       ))}
 
       <div role="tablist" aria-label="Seções do diagnóstico" className="mt-6 flex gap-1 overflow-x-auto border-b border-stone-200">
-        {ABAS.map(({ nome, icone }) => (
+        {ABAS.filter(({ nome }) => !simulado || !["Consulta", "Arquitetura", "Chat"].includes(nome)).map(({ nome, icone }) => (
           <Fragment key={nome}>
           {/* Divisor: abas de uso à esquerda, abas técnicas (processo RAG/grafo) à direita */}
           {(nome === "Consulta" || nome === "Chat") && <span aria-hidden="true" className="mx-2 my-2 w-px self-stretch bg-stone-300" />}
@@ -699,7 +727,7 @@ export default function Home() {
         {aba === "Soluções" && <Solucoes res={res} />}
         {aba === "Arquitetura" && <Arquitetura res={res} fluxoChat={fluxoChat} />}
         {/* Escondido em vez de desmontado: a conversa continua ao trocar de aba */}
-        <div hidden={aba !== "Chat"}><Chat res={res} pergunta={pergunta} onFluxo={(f) => setFluxoChat((g) => [...g, f])} /></div>
+        {!simulado && <div hidden={aba !== "Chat"}><Chat res={res} pergunta={pergunta} onFluxo={(f) => setFluxoChat((g) => [...g, f])} /></div>}
       </div>
     </main>
   );
