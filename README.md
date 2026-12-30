@@ -146,7 +146,7 @@ Curadoria própria a partir de documentação pública (Microsoft Learn/Support,
 
 ### Casos reais (perguntas de acompanhamento)
 
-O CompCat não traz respostas às perguntas, então o efeito delas só pode ser medido com casos novos. Em `npm run dev`, o cartão "Já descobriu a causa?", no fim do Overview, grava relato, respostas e causa confirmada em `data/casos_reais.csv`. Registre todos os casos consertados, não só os que o sistema acertou, sem dados pessoais. Esses casos servem só para medir: não entram na calibração.
+O CompCat não traz respostas às perguntas, então o efeito delas só pode ser medido com casos novos. A avaliação usa os casos registrados em `data/casos_reais.csv`, com relato, respostas e causa confirmada. Esses casos servem só para medir: não entram na calibração.
 
 ## Estrutura
 
