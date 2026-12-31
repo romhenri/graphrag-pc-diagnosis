@@ -555,8 +555,8 @@ export default function Home() {
   }
 
   const salva = useSyncExternalStore(() => () => {}, () => {
-    try { return localStorage.getItem("narracao") === "true"; } catch { return false; }
-  }, () => false);
+    try { return localStorage.getItem("narracao") !== "false"; } catch { return true; }
+  }, () => true);
   const [preferencia, setNarracao] = useState<boolean>();
   const vozSalva = useSyncExternalStore(() => () => {}, () => {
     try { return localStorage.getItem("recursosDeVoz") !== "false"; } catch { return true; }
